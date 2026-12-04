@@ -2,6 +2,7 @@ import { memo } from 'react'
 import {
   Area,
   ComposedChart,
+  ReferenceArea,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -191,7 +192,11 @@ const InletCountChart = memo(function InletCountChart(
               return r ? `${fmt(r.a, 1)}–${fmt(r.b, 1)} µm` : ''
             }}
           />
-          <Area dataKey="inlet" type="stepAfter" fill={INK} fillOpacity={0.12} stroke={INK} strokeWidth={1} isAnimationActive={false} />
+          {bins.slice(0, -1).map((r) => (
+            <ReferenceArea key={r.a} x1={r.a} x2={r.b} y1={0} y2={r.inlet}
+              fill={INK} fillOpacity={0.14} stroke={INK} strokeWidth={0.9} ifOverflow="hidden" />
+          ))}
+          <Area dataKey="inlet" type="stepAfter" fill="none" stroke="none" isAnimationActive={false} />
         </ComposedChart>
       </ResponsiveContainer>
       </div>

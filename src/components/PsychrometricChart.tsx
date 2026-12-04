@@ -11,7 +11,6 @@
 
 import { memo, useMemo } from 'react'
 import {
-  CartesianGrid,
   Line,
   LineChart,
   ReferenceDot,
@@ -27,17 +26,18 @@ import {
   type PsychrometricChartData,
 } from '../lib/psychrometric-chart'
 import { fmt } from '../lib/format'
-import { AXIS_STROKE, AXIS_TEXT, GRID_STROKE } from './chartTheme'
+import { INK, OKABE } from './chartTheme'
 
-const AXIS = AXIS_TEXT
-const GRID = GRID_STROKE
-const LINE = AXIS_STROKE
-const RH_MAIN = '#2a78d6'
-const RH_FAINT = 'rgba(42, 120, 214, 0.38)'
-const ENTHALPY = 'rgba(184, 100, 26, 0.55)'
-const PATH = '#252525'
-const STATE_1 = '#b8641a'
-const STATE_2 = '#137f70'
+// Research style: the chart's reference curves in ink and grey; colour only
+// on the process path and its two states.
+const AXIS = INK
+const LINE = INK
+const RH_MAIN = INK
+const RH_FAINT = 'rgba(22, 25, 29, 0.28)'
+const ENTHALPY = 'rgba(22, 25, 29, 0.38)'
+const PATH = OKABE.blue
+const STATE_1 = OKABE.orange
+const STATE_2 = OKABE.blue
 
 function ticksBetween(min: number, max: number, step: number): number[] {
   const out: number[] = []
@@ -134,9 +134,9 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
         Recovery process
       </h3>
       <div className="chart-legend-row" aria-label="Chart legend">
-        <span><i style={{ background: RH_MAIN }} />Relative humidity</span>
-        <span><i className="is-dash" style={{ borderColor: STATE_1 }} />Enthalpy (kJ/kg da)</span>
-        <span><i style={{ background: PATH }} />Process path</span>
+        <span><i className="is-line" style={{ color: RH_MAIN }} />Relative humidity</span>
+        <span><i className="is-dash" style={{ borderColor: ENTHALPY }} />Enthalpy (kJ/kg da)</span>
+        <span><i className="is-line" style={{ color: PATH }} />Process path</span>
         <span><i className="is-dot is-filled" style={{ background: STATE_1 }} />1 · Recovery inlet</span>
         <span><i className="is-dot is-filled" style={{ background: STATE_2 }} />2 · Recovery state</span>
       </div>
@@ -165,7 +165,6 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                 <path d="M 0 0 L 10 5 L 0 10 z" fill={PATH} />
               </marker>
             </defs>
-            <CartesianGrid stroke={GRID} strokeDasharray="0" />
             <XAxis
               dataKey="t"
               type="number"
@@ -223,7 +222,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                 type="monotone"
                 dataKey={s.key}
                 stroke={s.key === 'rh100' ? RH_MAIN : RH_FAINT}
-                strokeWidth={s.key === 'rh100' ? 2 : 1.2}
+                strokeWidth={s.key === 'rh100' ? 1.6 : 0.9}
                 dot={false}
                 activeDot={false}
                 connectNulls={false}
@@ -240,7 +239,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                 label={{
                   value: s.label,
                   position: 'insideBottomRight',
-                  fill: '#8a4a13',
+                  fill: '#5d646c',
                   fontSize: 12.5,
                 }}
               />
@@ -256,7 +255,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                   label={{
                     value: s.label,
                     position: 'insideTopLeft',
-                    fill: '#1f5fae',
+                    fill: '#3c434b',
                     fontSize: 12.5,
                   }}
                 />
@@ -268,7 +267,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                 type="monotone"
                 dataKey={c.processKey}
                 stroke={PATH}
-                strokeWidth={2.4}
+                strokeWidth={2.2}
                 dot={false}
                 activeDot={false}
                 connectNulls={false}
@@ -280,7 +279,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
               <ReferenceLine
                 segment={[processArrow.start, processArrow.end]}
                 stroke={PATH}
-                strokeWidth={2.4}
+                strokeWidth={2.2}
                 markerEnd="url(#psychro-process-arrow)"
               />
             )}

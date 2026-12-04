@@ -102,8 +102,17 @@ function EliminatorCount({
               return r ? `${fmt(r.a, 1)}–${fmt(r.b, 1)} µm` : ''
             }}
           />
-          <Area yAxisId="n" dataKey="escaping" type="stepAfter" fill={OKABE.blue} fillOpacity={0.85} stroke="none" isAnimationActive={false} />
-          <Area yAxisId="n" dataKey="inlet" type="stepAfter" fill="none" stroke={OKABE.grey} strokeWidth={1} isAnimationActive={false} />
+          {/* one bar per class; the invisible area only feeds the tooltip */}
+          {data.slice(0, -1).map((r) => (
+            <ReferenceArea key={`in${r.a}`} yAxisId="n" x1={r.a} x2={r.b} y1={0} y2={r.inlet}
+              fill="#ffffff" fillOpacity={0} stroke={OKABE.grey} strokeWidth={0.9} ifOverflow="hidden" />
+          ))}
+          {data.slice(0, -1).map((r) => (
+            <ReferenceArea key={`es${r.a}`} yAxisId="n" x1={r.a} x2={r.b} y1={0} y2={r.escaping}
+              fill={OKABE.blue} fillOpacity={0.85} stroke="#ffffff" strokeWidth={0.8} ifOverflow="hidden" />
+          ))}
+          <Area yAxisId="n" dataKey="inlet" type="stepAfter" fill="none" stroke="none" isAnimationActive={false} />
+          <Area yAxisId="n" dataKey="escaping" type="stepAfter" fill="none" stroke="none" isAnimationActive={false} />
           <Line
             yAxisId="e"
             dataKey="eps"
