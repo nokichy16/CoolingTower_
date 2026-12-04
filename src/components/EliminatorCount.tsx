@@ -1,8 +1,8 @@
 import {
-  Bar,
-  CartesianGrid,
+  Area,
   ComposedChart,
   Line,
+  ReferenceArea,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -10,14 +10,15 @@ import {
 } from 'recharts'
 import { memo, useMemo } from 'react'
 import { distributionParams, type TowerInputs, type TowerResults } from '../lib/model'
-import { massBins } from '../lib/droplet-distribution'
-import { fmt, sig } from '../lib/format'
+import { logClasses } from './logBins'
+import { fmt } from '../lib/format'
 import {
-  AXIS_STROKE,
-  AXIS_TICK,
-  diameterTicks,
-  GRID_STROKE,
-  SERIES,
+  D_MIN_AXIS,
+  INK,
+  logDiameterAxis,
+  OKABE,
+  RESEARCH_TICK,
+  RUIZ_FLOOR_UM,
   TOOLTIP_STYLE,
   xLabel,
   yLabel,
@@ -28,7 +29,6 @@ interface EliminatorOutputProps {
   droplets: TowerResults['droplets']
 }
 
-const BIN_UM = 5
 
 /**
  * Drift eliminator output: relative number of droplets per 5 µm size class
@@ -45,90 +45,71 @@ function EliminatorCount({
   const { efficiency, driftInlet } = droplets
   const data = useMemo(() => {
     const p = distributionParams({ dropletMean, dropletSigma, dropletDMax })
-    const bins = massBins(p, BIN_UM).map(({ mid, mass }) => {
-      // Same 0–1 clamp as the model's mass balance.
-      const eps = Math.min(1, Math.max(0, efficiency(mid)))
-      return {
-        mid,
-        inlet: mass / mid ** 3,
-        escaping: ((1 - eps) * mass) / mid ** 3,
-        eps: 100 * eps,
-        escKgs: driftInlet * (1 - eps) * mass,
-      }
-    })
-    const peak = bins.reduce((m, x) => Math.max(m, x.inlet), 0) || 1
-    return bins.map((x) => ({ ...x, inlet: x.inlet / peak, escaping: x.escaping / peak }))
-  }, [dropletMean, dropletSigma, dropletDMax, efficiency, driftInlet])
-  const xTicks = diameterTicks(dropletDMax)
+    return logClasses(p, efficiency).map((r) => ({
+      ...r,
+      escKgs: 0,
+    }))
+  }, [dropletMean, dropletSigma, dropletDMax, efficiency])
+  void driftInlet
 
   return (
     <section className="stage-graph" aria-labelledby="eliminator-count-title">
       <h3 className="input-group-title" id="eliminator-count-title">
-        Droplet count per 5 µm size class
+        Droplet count per size class (equal log width)
       </h3>
       <div className="chart-legend-row">
-        <span><i style={{ background: SERIES.inletSoft }} />Inlet</span>
-        <span><i style={{ background: SERIES.escaping }} />Escaping</span>
-        <span><i className="is-dash is-dotted" style={{ color: SERIES.efficiency }} />Capture ε(d), right axis</span>
+        <span><i style={{ background: 'transparent', border: `1px solid ${OKABE.grey}` }} />Inlet</span>
+        <span><i style={{ background: OKABE.blue }} />Escaping</span>
+        <span><i className="is-dash is-dotted" style={{ color: INK }} />ε(d), right axis</span>
       </div>
       <div className="chart-box">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart
           data={data}
           margin={{ top: 16, right: 4, bottom: 8, left: -6 }}
-          barGap="-100%"
-          barCategoryGap={0}
         >
-          <CartesianGrid stroke={GRID_STROKE} />
-          <XAxis
-            dataKey="mid"
-            type="number"
-            domain={[0, dropletDMax]}
-            ticks={xTicks}
-            tick={AXIS_TICK}
-            stroke={AXIS_STROKE}
-            label={xLabel('Droplet diameter d  (µm)')}
-          />
+          <ReferenceArea yAxisId="n" x1={D_MIN_AXIS} x2={RUIZ_FLOOR_UM} fill={INK} fillOpacity={0.06} stroke="none"
+            label={{ value: '< 25 µm', position: 'insideTopLeft', fill: '#4b525a', fontSize: 12 }} />
+          <XAxis dataKey="d" {...logDiameterAxis(dropletDMax)} label={xLabel('d  (µm)')} />
           <YAxis
             yAxisId="n"
             domain={[0, 1]}
             ticks={[0, 0.25, 0.5, 0.75, 1]}
-            tick={AXIS_TICK}
-            stroke={AXIS_STROKE}
+            tick={RESEARCH_TICK}
+            stroke={INK}
+            tickSize={5}
             width={56}
-            label={yLabel('Relative count')}
+            label={yLabel('N / N_max')}
           />
           <YAxis
             yAxisId="e"
             orientation="right"
             domain={[0, 100]}
             ticks={[0, 25, 50, 75, 100]}
-            tick={{ ...AXIS_TICK, fill: SERIES.efficiency }}
-            stroke={AXIS_STROKE}
-            width={44}
-            unit="%"
+            tick={RESEARCH_TICK}
+            stroke={INK}
+            tickSize={5}
+            width={52}
+            label={{ value: 'ε (%)', angle: 90, position: 'insideRight', fill: INK, fontSize: 13 }}
           />
           <Tooltip
             contentStyle={TOOLTIP_STYLE}
-            formatter={(value: number, name: string, item) =>
-              name === 'eps'
-                ? [`${fmt(value, 1)} %`, 'Capture ε']
-                : name === 'escaping'
-                  ? [`${fmt(value, 3)}  (${sig(item.payload.escKgs, 3)} kg/s)`, 'Escaping']
-                  : [fmt(value, 3), 'Inlet']
+            formatter={(value: number, name: string) =>
+              name === 'eps' ? [`${fmt(value, 1)} %`, 'ε'] : [fmt(value, 3), name === 'escaping' ? 'Escaping' : 'Inlet']
             }
-            labelFormatter={(mid) =>
-              `${fmt(Number(mid) - BIN_UM / 2, 0)}–${fmt(Number(mid) + BIN_UM / 2, 0)} µm`
-            }
+            labelFormatter={(_d, items) => {
+              const r = items?.[0]?.payload
+              return r ? `${fmt(r.a, 1)}–${fmt(r.b, 1)} µm` : ''
+            }}
           />
-          <Bar yAxisId="n" dataKey="inlet" fill={SERIES.inletSoft} isAnimationActive={false} />
-          <Bar yAxisId="n" dataKey="escaping" fill={SERIES.escaping} isAnimationActive={false} />
+          <Area yAxisId="n" dataKey="escaping" type="stepAfter" fill={OKABE.blue} fillOpacity={0.85} stroke="none" isAnimationActive={false} />
+          <Area yAxisId="n" dataKey="inlet" type="stepAfter" fill="none" stroke={OKABE.grey} strokeWidth={1} isAnimationActive={false} />
           <Line
             yAxisId="e"
             dataKey="eps"
             type="monotone"
-            stroke={SERIES.efficiency}
-            strokeWidth={2}
+            stroke={INK}
+            strokeWidth={1.3}
             strokeDasharray="2 3"
             dot={false}
             isAnimationActive={false}

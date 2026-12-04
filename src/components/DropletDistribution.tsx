@@ -1,8 +1,7 @@
 import { memo } from 'react'
 import {
-  Bar,
-  BarChart,
-  CartesianGrid,
+  Area,
+  ComposedChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -10,7 +9,6 @@ import {
 } from 'recharts'
 import { distributionParams, type TowerInputs, type TowerResults } from '../lib/model'
 import {
-  countHistogram,
   massAboveCut,
   minimumFromSigma,
   sigmaFromMinimum,
@@ -18,14 +16,14 @@ import {
 import { fmt } from '../lib/format'
 import Field from './Field'
 import {
-  AXIS_STROKE,
-  AXIS_TICK,
-  diameterTicks,
-  GRID_STROKE,
-  SERIES,
+  INK,
+  logDiameterAxis,
+  RESEARCH_TICK,
   TOOLTIP_STYLE,
   xLabel,
+  yLabel,
 } from './chartTheme'
+import { logClasses } from './logBins'
 
 interface DropletDistributionProps {
   inputs: TowerInputs
@@ -33,7 +31,6 @@ interface DropletDistributionProps {
   onChange: (patch: Partial<TowerInputs>) => void
 }
 
-const BIN_UM = 5
 
 /**
  * Inlet drift droplets (graph 1): relative number of droplets per 5 µm size
@@ -164,49 +161,38 @@ const InletCountChart = memo(function InletCountChart(
   inputs: Pick<TowerInputs, 'dropletMean' | 'dropletSigma' | 'dropletDMax'>,
 ) {
   const p = distributionParams(inputs)
-  const bins = countHistogram(p, BIN_UM)
-  const xTicks = diameterTicks(p.dMaxUm)
+  const bins = logClasses(p)
   return (
     <div className="droplet-result">
       <span className="droplet-chart-title">
-        Inlet: relative number of droplets per {BIN_UM} µm size class
+        Inlet: relative number of droplets per size class (equal log width)
       </span>
       <div className="chart-box">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart
+        <ComposedChart
           data={bins}
           margin={{ top: 12, right: 14, bottom: 8, left: -6 }}
-          barCategoryGap={0}
         >
-          <CartesianGrid stroke={GRID_STROKE} strokeDasharray="0" />
-          <XAxis
-            dataKey="mid"
-            type="number"
-            domain={[0, p.dMaxUm]}
-            ticks={xTicks}
-            tick={AXIS_TICK}
-            stroke={AXIS_STROKE}
-            label={xLabel('Droplet diameter d  (µm)')}
-          />
+          <XAxis dataKey="d" {...logDiameterAxis(p.dMaxUm)} label={xLabel('d  (µm)')} />
           <YAxis
             domain={[0, 1]}
             ticks={[0, 0.25, 0.5, 0.75, 1]}
-            tick={AXIS_TICK}
-            stroke={AXIS_STROKE}
+            tick={RESEARCH_TICK}
+            stroke={INK}
+            tickSize={5}
             width={60}
+            label={yLabel('N / N_max')}
           />
           <Tooltip
             contentStyle={TOOLTIP_STYLE}
             formatter={(value: number) => [fmt(value, 3), 'Relative count']}
-            labelFormatter={(mid) =>
-              `${fmt(Number(mid) - BIN_UM / 2, 0)}–${fmt(
-                Number(mid) + BIN_UM / 2,
-                0,
-              )} µm`
-            }
+            labelFormatter={(_d, items) => {
+              const r = items?.[0]?.payload
+              return r ? `${fmt(r.a, 1)}–${fmt(r.b, 1)} µm` : ''
+            }}
           />
-          <Bar dataKey="count" fill={SERIES.inlet} isAnimationActive={false} />
-        </BarChart>
+          <Area dataKey="inlet" type="stepAfter" fill={INK} fillOpacity={0.12} stroke={INK} strokeWidth={1} isAnimationActive={false} />
+        </ComposedChart>
       </ResponsiveContainer>
       </div>
     </div>

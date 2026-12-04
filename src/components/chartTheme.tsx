@@ -58,3 +58,30 @@ export const yLabel = (value: string, offset = 16) => ({
 /** Ticks every 50 µm from 0 to d_max. */
 export const diameterTicks = (dMaxUm: number) =>
   Array.from({ length: Math.floor(dMaxUm / 50) + 1 }, (_, i) => i * 50)
+
+/* ---- Research-style figures (preview branch) ---- */
+export const INK = '#16191d'
+export const OKABE = { blue: '#0072B2', orange: '#D55E00', grey: '#8b9199' } as const
+export const RESEARCH_TICK = { fill: INK, fontSize: AXIS_FONT_SIZE }
+/** Ruiz measurement floor, shaded on droplet graphs. */
+export const RUIZ_FLOOR_UM = 25
+export const D_MIN_AXIS = 2
+/** Log-axis props for droplet diameter, 2 µm to d_max. */
+export const logDiameterAxis = (dMaxUm: number) => ({
+  type: 'number' as const,
+  scale: 'log' as const,
+  domain: [D_MIN_AXIS, dMaxUm] as [number, number],
+  ticks: [2, 5, 10, 25, 50, 100, 200, 300, 500, 1000].filter((t) => t <= dMaxUm),
+  allowDataOverflow: true,
+  tick: RESEARCH_TICK,
+  stroke: INK,
+  tickSize: 5,
+})
+/** Name drawn at the last point of a line instead of a legend entry. */
+export const endLabel =
+  (text: string, color: string, count: number, dy = 0) =>
+  (p: { x?: number; y?: number; index?: number }) => (
+    <text x={(p.x ?? 0) + 6} y={(p.y ?? 0) + 4 + dy} fill={color} fontSize={13} fontWeight={500}>
+      {p.index === count - 1 ? text : ''}
+    </text>
+  )

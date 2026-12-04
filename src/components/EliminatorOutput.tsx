@@ -1,7 +1,7 @@
 import {
-  CartesianGrid,
   ComposedChart,
   Line,
+  ReferenceArea,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -11,11 +11,13 @@ import { memo, useMemo } from 'react'
 import type { TowerInputs, TowerResults } from '../lib/model'
 import { fmt, sig } from '../lib/format'
 import {
-  AXIS_STROKE,
-  AXIS_TICK,
-  diameterTicks,
-  GRID_STROKE,
-  SERIES,
+  D_MIN_AXIS,
+  endLabel,
+  INK,
+  logDiameterAxis,
+  OKABE,
+  RESEARCH_TICK,
+  RUIZ_FLOOR_UM,
   TOOLTIP_STYLE,
   xLabel,
   yLabel,
@@ -45,6 +47,7 @@ function EliminatorOutput({
   const data = useMemo(() => {
     const rows = []
     for (let i = 1; i < split.diameters.length; i += 2) {
+      if (split.diameters[i] < D_MIN_AXIS) continue
       const inlet = split.inletCumulative[i]
       const escaping = split.escapingCumulative[i]
       rows.push({
@@ -56,39 +59,34 @@ function EliminatorOutput({
     }
     return rows
   }, [split, driftInlet])
-  const xTicks = diameterTicks(dMaxUm)
+  // Captured and escaping can end close together: push their names apart.
+  const lastRow = data[data.length - 1]
+  const capturedBelow = !lastRow || lastRow.captured <= lastRow.escaping
   const show = (v: number) => `${sig(v, 3)} kg/s`
 
   return (
     <section className="eliminator-output" aria-labelledby="eliminator-output-title">
       <h3 className="input-group-title" id="eliminator-output-title">
-        Cumulative drift mass below d
+        Cumulative drift mass below <i>d</i>
       </h3>
-      <div className="chart-legend-row">
-        <span><i className="is-line" style={{ color: SERIES.inlet }} />Inlet</span>
-        <span><i className="is-line" style={{ color: SERIES.captured }} />Captured</span>
-        <span><i className="is-line" style={{ color: SERIES.escaping }} />Escaping</span>
-      </div>
       <div className="chart-box">
       <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={data} margin={{ top: 16, right: 18, bottom: 8, left: 0 }}>
-          <CartesianGrid stroke={GRID_STROKE} />
+        <ComposedChart data={data} margin={{ top: 16, right: 78, bottom: 8, left: 0 }}>
+          <ReferenceArea x1={D_MIN_AXIS} x2={RUIZ_FLOOR_UM} fill={INK} fillOpacity={0.06} stroke="none"
+            label={{ value: '< 25 µm', position: 'insideTopLeft', fill: '#4b525a', fontSize: 12 }} />
           <XAxis
             dataKey="d"
-            type="number"
-            domain={[0, dMaxUm]}
-            ticks={xTicks}
-            tick={AXIS_TICK}
-            stroke={AXIS_STROKE}
-            label={xLabel('Droplet diameter d  (µm)')}
+            {...logDiameterAxis(dMaxUm)}
+            label={xLabel('d  (µm)')}
           />
           <YAxis
             domain={[0, 'auto']}
-            tick={AXIS_TICK}
-            stroke={AXIS_STROKE}
+            tick={RESEARCH_TICK}
+            stroke={INK}
+            tickSize={5}
             width={64}
             tickFormatter={(v: number) => fmt(v, 3)}
-            label={yLabel('Drift below d  (kg/s)', 12)}
+            label={yLabel('ṁ below d  (kg/s)', 12)}
           />
           <Tooltip
             contentStyle={TOOLTIP_STYLE}
@@ -98,9 +96,12 @@ function EliminatorOutput({
             ]}
             labelFormatter={(d) => `Below ${fmt(Number(d), 1)} µm`}
           />
-          <Line dataKey="inlet" type="monotone" stroke={SERIES.inlet} strokeWidth={2.6} dot={false} isAnimationActive={false} />
-          <Line dataKey="captured" type="monotone" stroke={SERIES.captured} strokeWidth={2.6} dot={false} isAnimationActive={false} />
-          <Line dataKey="escaping" type="monotone" stroke={SERIES.escaping} strokeWidth={2.6} dot={false} isAnimationActive={false} />
+          <Line dataKey="inlet" type="monotone" stroke={INK} strokeWidth={1.8} dot={false} isAnimationActive={false}
+            label={endLabel('Inlet', INK, data.length)} />
+          <Line dataKey="captured" type="monotone" stroke={OKABE.orange} strokeWidth={1.8} strokeDasharray="6 4" dot={false} isAnimationActive={false}
+            label={endLabel('Captured', OKABE.orange, data.length, capturedBelow ? 7 : -7)} />
+          <Line dataKey="escaping" type="monotone" stroke={OKABE.blue} strokeWidth={1.8} dot={false} isAnimationActive={false}
+            label={endLabel('Escaping', OKABE.blue, data.length, capturedBelow ? -7 : 7)} />
         </ComposedChart>
       </ResponsiveContainer>
       </div>
