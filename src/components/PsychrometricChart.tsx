@@ -9,7 +9,7 @@
  * plain markup underneath the plot, where they stay legible at any width.
  */
 
-import { memo, useMemo } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import {
   Line,
   LineChart,
@@ -110,8 +110,23 @@ function ChartTooltip({ active, label, payload, chart }: TooltipProps) {
   )
 }
 
+/** True on phone widths: fewer curve labels so they do not overlap. */
+function useNarrow(): boolean {
+  const q = '(max-width: 600px)'
+  const [narrow, setNarrow] = useState(() => typeof matchMedia === 'function' && matchMedia(q).matches)
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return
+    const m = matchMedia(q)
+    const on = () => setNarrow(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return narrow
+}
+
 function PsychrometricChart({ r }: { r: TowerResults }) {
   const c = useMemo(() => buildPsychrometricChart(r), [r])
+  const narrow = useNarrow()
   const processPoints = c.rows.flatMap((row) => {
     const w = row[c.processKey]
     return typeof w === 'number' ? [{ x: row.t, y: w }] : []
@@ -134,8 +149,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
         Recovery process
       </h3>
       <div className="chart-legend-row" aria-label="Chart legend">
-        <span><i className="is-line" style={{ color: RH_MAIN }} />Relative humidity</span>
-        <span><i className="is-dash" style={{ borderColor: ENTHALPY }} />Enthalpy (kJ/kg da)</span>
+        <span><i className="is-dash" style={{ borderColor: ENTHALPY }} />Enthalpy h (kJ/kg da)</span>
         <span><i className="is-line" style={{ color: PATH }} />Process path</span>
         <span><i className="is-dot is-filled" style={{ background: STATE_1 }} />1 · Recovery inlet</span>
         <span><i className="is-dot is-filled" style={{ background: STATE_2 }} />2 · Recovery state</span>
@@ -150,7 +164,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={c.rows}
-            margin={{ top: 18, right: 34, bottom: 8, left: -6 }}
+            margin={{ top: 22, right: 4, bottom: 16, left: 4 }}
           >
             <defs>
               <marker
@@ -169,17 +183,18 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
               dataKey="t"
               type="number"
               domain={[c.minT, c.maxT]}
-              ticks={ticksBetween(c.minT, c.maxT, 2)}
+              ticks={ticksBetween(c.minT, c.maxT, 5)}
               allowDataOverflow
-              tick={{ fill: AXIS, fontSize: 12.5 }}
+              tick={{ fill: AXIS, fontSize: 12 }}
+              tickSize={5}
               stroke={LINE}
               tickFormatter={(v: number) => `${fmt(v, 0)}`}
               label={{
-                value: 'Dry-bulb temperature  (°C)',
-                position: 'insideBottom',
-                offset: -4,
+                value: 'Dry-bulb temperature T (°C)',
+                position: 'bottom',
+                offset: 0,
                 fill: AXIS,
-                fontSize: 12.5,
+                fontSize: 12,
               }}
             />
             <YAxis
@@ -187,16 +202,19 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
               domain={[c.yMin, c.yMax]}
               ticks={ticksBetween(c.yMin, c.yMax, 5)}
               allowDataOverflow
-              width={62}
-              tick={{ fill: AXIS, fontSize: 12.5 }}
+              orientation="right"
+              width={58}
+              tick={{ fill: AXIS, fontSize: 12 }}
+              tickSize={5}
               stroke={LINE}
               label={{
-                value: 'Humidity ratio W  (g/kg da)',
-                angle: -90,
-                position: 'insideLeft',
-                offset: 14,
+                value: 'Humidity ratio W (g/kg da)',
+                angle: 90,
+                position: 'insideRight',
+                offset: 0,
                 fill: AXIS,
-                fontSize: 12.5,
+                fontSize: 12,
+                style: { textAnchor: 'middle' },
               }}
             />
             <Tooltip content={<ChartTooltip chart={c} />} />
@@ -207,7 +225,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                 type="monotone"
                 dataKey={s.key}
                 stroke={ENTHALPY}
-                strokeWidth={1.2}
+                strokeWidth={1}
                 strokeDasharray="5 4"
                 dot={false}
                 activeDot={false}
@@ -230,7 +248,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
               />
             ))}
 
-            {c.enthalpySeries.map((s) => (
+            {c.enthalpySeries.filter((_, i) => !narrow || i % 2 === 1).map((s) => (
               <ReferenceDot
                 key={`label-${s.key}`}
                 x={s.labelT}
@@ -238,15 +256,17 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                 r={0}
                 label={{
                   value: s.label,
-                  position: 'insideBottomRight',
+                  position: 'left',
+                  offset: 6,
                   fill: '#5d646c',
-                  fontSize: 12.5,
+                  fontSize: 11.5,
                 }}
               />
             ))}
 
+            {/* the saturation curve needs no label: it is the chart's edge */}
             {c.rhSeries.map((s) =>
-              s.label ? (
+              s.label && s.key !== 'rh100' && (!narrow || Number(s.key.slice(2)) % 20 === 0) ? (
                 <ReferenceDot
                   key={`label-${s.key}`}
                   x={s.labelT}
@@ -254,9 +274,10 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                   r={0}
                   label={{
                     value: s.label,
-                    position: 'insideTopLeft',
+                    position: 'left',
+                    offset: 4,
                     fill: '#3c434b',
-                    fontSize: 12.5,
+                    fontSize: 11.5,
                   }}
                 />
               ) : null,

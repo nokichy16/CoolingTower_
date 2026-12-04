@@ -16,10 +16,10 @@ import { enthalpy, humidityRatio, omegaSat } from './psychrometrics'
 import type { TowerResults } from './model'
 
 /** Background relative-humidity curves, percent. */
-export const RH_CURVES = [25, 50, 75, 100] as const
+export const RH_CURVES = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100] as const
 
 /** Number of temperature samples across the plotted range. */
-const SAMPLES = 81
+const SAMPLES = 161
 
 export interface ChartRow {
   t: number
@@ -117,7 +117,9 @@ export function buildPsychrometricChart(
 
   const minStateW = Math.min(state1.w, state2.w)
   const maxStateW = Math.max(state1.w, state2.w)
-  const yMin = Math.max(0, Math.floor((minStateW * 0.7) / 5) * 5)
+  // Classic chart layout: humidity ratio from zero.
+  void minStateW
+  const yMin = 0
   const yMax = Math.max(8, Math.ceil((maxStateW * 1.35) / 5) * 5)
 
   const temperatures = Array.from(
@@ -141,13 +143,13 @@ export function buildPsychrometricChart(
     })
     const last = lastVisible(curve)
     if (last >= 0) {
+      // Label inside the plot, just before the curve leaves it (top or right).
+      const at = Math.max(0, Math.min(last, Math.round(last - (SAMPLES - 1) * 0.06)))
       rhSeries.push({
         key,
         label: `${rh}%`,
-        labelT: temperatures[last],
-        // Clamped so a curve that leaves through the top of the plot still
-        // gets its label drawn inside the axes.
-        labelW: Math.min(curve[last] as number, yMax),
+        labelT: temperatures[at],
+        labelW: Math.min(curve[at] as number, yMax),
       })
     } else {
       rhSeries.push({ key, label: '', labelT: minT, labelW: yMin })
@@ -159,7 +161,7 @@ export function buildPsychrometricChart(
   const hMin = enthalpy(minT, 0)
   const hMax = enthalpy(maxT, yMax / 1000)
   const hSpan = hMax - hMin
-  const hStep = hSpan <= 80 ? 20 : hSpan <= 160 ? 40 : hSpan <= 320 ? 60 : 100
+  const hStep = hSpan <= 100 ? 10 : hSpan <= 260 ? 20 : hSpan <= 400 ? 40 : 100
   const firstH = Math.ceil(hMin / hStep) * hStep
 
   for (let h = firstH; h <= hMax; h += hStep) {
@@ -175,11 +177,14 @@ export function buildPsychrometricChart(
     line.forEach((w, i) => {
       rows[i][key] = w
     })
+    const first = line.findIndex((w) => w !== null)
     enthalpySeries.push({
       key,
-      label: `h = ${h}`,
-      labelT: temperatures[last],
-      labelW: line[last] as number,
+      // Value written where the line meets the saturation curve, as on a
+      // printed chart's enthalpy scale.
+      label: `${h}`,
+      labelT: temperatures[first],
+      labelW: line[first] as number,
     })
   }
 
