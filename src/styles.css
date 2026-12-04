@@ -1628,3 +1628,17 @@ html, body, .app { background: var(--bg); }
 }
 .scenario-notes-more { margin-top: 4px; }
 .scenario-notes-more summary { cursor: pointer; color: var(--text-dim); }
+
+/* recovery state table: quantities down, states across; fits any width */
+.psychro-table { min-width: 0; table-layout: fixed; }
+.psychro-table th:first-child { width: 34%; }
+.psychro-table thead th { text-transform: none; letter-spacing: 0; font: 600 13px var(--sans); color: var(--text); }
+.psychro-table thead th:first-child { color: var(--text-faint); font-weight: 500; }
+.psychro-table tbody th { font-weight: 500; color: var(--text-dim); }
+.psychro-table th, .psychro-table td { white-space: normal; }
+.psychro-key { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+@media (max-width: 600px) {
+  .psychro-table th, .psychro-table td { padding: 7px 4px; font-size: 12.5px; }
+}
+.psychro-table tbody th small { color: var(--text-faint); font-weight: 400; font-size: 12px; white-space: nowrap; }
+.psychro-table tbody td { white-space: nowrap; }

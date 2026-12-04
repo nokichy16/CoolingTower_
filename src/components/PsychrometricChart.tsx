@@ -164,7 +164,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={c.rows}
-            margin={{ top: 22, right: 4, bottom: 16, left: 4 }}
+            margin={{ top: 22, right: 4, bottom: 16, left: 22 }}
           >
             <defs>
               <marker
@@ -339,31 +339,21 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
       </div>
 
       <div className="psychro-table-wrap">
+        {/* quantities down, states across: three columns fit a phone */}
         <table className="psychro-table">
           <thead>
             <tr>
               <th>State</th>
-              <th>Temperature</th>
-              <th>Relative humidity</th>
-              <th>Humidity ratio</th>
-              <th>Enthalpy</th>
+              <th><span className="psychro-key" style={{ background: STATE_1 }} />1 · Recovery inlet</th>
+              <th><span className="psychro-key" style={{ background: STATE_2 }} />2 · Recovery state</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <th>1 · Recovery inlet</th>
-              <td>{fmt(c.state1.t, 1)} °C</td>
-              <td>{fmt(c.state1.rh, 1)}%</td>
-              <td>{fmt(c.state1.w, 2)} g/kg da</td>
-              <td>{fmt(c.state1.h, 2)} kJ/kg da</td>
-            </tr>
-            <tr>
-              <th>2 · Recovery state</th>
-              <td>{fmt(c.state2.t, 1)} °C</td>
-              <td>Saturated</td>
-              <td>{fmt(c.state2.w, 2)} g/kg da</td>
-              <td>{fmt(c.state2.h, 2)} kJ/kg da</td>
-            </tr>
+            {/* units in the row name, so values never wrap */}
+            <tr><th>Temperature <small>°C</small></th><td>{fmt(c.state1.t, 1)}</td><td>{fmt(c.state2.t, 1)}</td></tr>
+            <tr><th>Relative humidity <small>%</small></th><td>{fmt(c.state1.rh, 1)}</td><td>100</td></tr>
+            <tr><th>Humidity ratio <small>g/kg da</small></th><td>{fmt(c.state1.w, 2)}</td><td>{fmt(c.state2.w, 2)}</td></tr>
+            <tr><th>Enthalpy <small>kJ/kg da</small></th><td>{fmt(c.state1.h, 2)}</td><td>{fmt(c.state2.h, 2)}</td></tr>
           </tbody>
         </table>
       </div>
