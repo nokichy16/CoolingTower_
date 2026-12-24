@@ -17,12 +17,12 @@ import {
 import { fmt } from '../lib/format'
 import Field from './Field'
 import {
+  countAxisLabel,
   INK,
   logDiameterAxis,
   RESEARCH_TICK,
   TOOLTIP_STYLE,
   xLabel,
-  yLabel,
 } from './chartTheme'
 import { logClasses } from './logBins'
 
@@ -32,10 +32,9 @@ interface DropletDistributionProps {
   onChange: (patch: Partial<TowerInputs>) => void
 }
 
-
 /**
- * Inlet drift droplets (graph 1): relative number of droplets per 5 µm size
- * class, in the style of Ruiz et al. (2013) Fig. 8. The shape comes from the
+ * Inlet drift droplets (graph 1): relative number of droplets per size
+ * class of equal log width, in the style of Ruiz et al. (2013) Fig. 8. The shape comes from the
  * log-normal mass distribution set by the inputs.
  */
 export default function DropletDistribution({
@@ -182,7 +181,7 @@ const InletCountChart = memo(function InletCountChart(
             stroke={INK}
             tickSize={5}
             width={60}
-            label={yLabel('N / N_max')}
+            label={countAxisLabel}
           />
           <Tooltip
             contentStyle={TOOLTIP_STYLE}

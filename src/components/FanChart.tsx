@@ -61,7 +61,7 @@ function FanChart({
   const rawMax = Math.max(6, velocity * 1.15)
   const tickStep = rawMax <= 6 ? 1 : rawMax <= 15 ? 2 : rawMax <= 40 ? 5 : 10
   const uMax = Math.ceil(rawMax / tickStep) * tickStep
-  const xTicks = [U_MIN, ...Array.from({ length: uMax / tickStep }, (_, i) => (i + 1) * tickStep)]
+  const xTicks = Array.from({ length: uMax / tickStep }, (_, i) => (i + 1) * tickStep)
 
   const { data, dotPower } = useMemo(() => {
     const mu = airDynamicViscosity(t)
@@ -75,18 +75,18 @@ function FanChart({
     }
     const rows = Array.from({ length: STEPS + 1 }, (_, i) => {
       const u = U_MIN + (i * (uMax - U_MIN)) / STEPS
-      const row: Record<string, number> = { u: Number(u.toFixed(2)) }
+      const row: Record<string, number> = { u: Number(u.toFixed(4)) }
       for (const id of IDS) row[id] = powerAt(id, u)
       return row
     })
     return { data: rows, dotPower: powerAt(dotId, velocity) }
   }, [rho, t, flowArea, velocity, customDp, uMax, dotId])
 
-  // End labels: spread names that would overlap (about 14 px in a ~300 px plot).
+  // End labels: spread names that would overlap (at least 14 px apart; the scale here is set low so short plots are safe).
   const labelShift = useMemo(() => {
     const last = data[data.length - 1]
     const top = Math.max(...shown.map((id) => last[id]))
-    const px = (v: number) => (1 - v / (top || 1)) * 300
+    const px = (v: number) => (1 - v / (top || 1)) * 200
     const ends = shown.map((id) => ({ id, y: px(last[id]) })).sort((a, b) => a.y - b.y)
     const out: Record<string, number> = {}
     let prev = -Infinity

@@ -26,7 +26,7 @@ import {
   type PsychrometricChartData,
 } from '../lib/psychrometric-chart'
 import { fmt } from '../lib/format'
-import { INK, OKABE } from './chartTheme'
+import { INK, OKABE, pointLabel } from './chartTheme'
 
 // Research style: the chart's reference curves in ink and grey; colour only
 // on the process path and its two states.
@@ -185,7 +185,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
               domain={[c.minT, c.maxT]}
               ticks={ticksBetween(c.minT, c.maxT, 5)}
               allowDataOverflow
-              tick={{ fill: AXIS, fontSize: 12 }}
+              tick={{ fill: AXIS, fontSize: 13 }}
               tickSize={5}
               stroke={LINE}
               tickFormatter={(v: number) => `${fmt(v, 0)}`}
@@ -194,7 +194,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                 position: 'bottom',
                 offset: 0,
                 fill: AXIS,
-                fontSize: 12,
+                fontSize: 13,
               }}
             />
             <YAxis
@@ -204,7 +204,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
               allowDataOverflow
               orientation="right"
               width={58}
-              tick={{ fill: AXIS, fontSize: 12 }}
+              tick={{ fill: AXIS, fontSize: 13 }}
               tickSize={5}
               stroke={LINE}
               label={{
@@ -213,7 +213,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                 position: 'insideRight',
                 offset: 0,
                 fill: AXIS,
-                fontSize: 12,
+                fontSize: 13,
                 style: { textAnchor: 'middle' },
               }}
             />
@@ -254,13 +254,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                 x={s.labelT}
                 y={s.labelW}
                 r={0}
-                label={{
-                  value: s.label,
-                  position: 'left',
-                  offset: 6,
-                  fill: '#5d646c',
-                  fontSize: 11.5,
-                }}
+                label={pointLabel(s.label, '#5d646c', -5, -5, 'end')}
               />
             ))}
 
@@ -272,13 +266,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                   x={s.labelT}
                   y={s.labelW}
                   r={0}
-                  label={{
-                    value: s.label,
-                    position: 'left',
-                    offset: 4,
-                    fill: '#3c434b',
-                    fontSize: 11.5,
-                  }}
+                  label={pointLabel(s.label, '#3c434b', -4, 4, 'end')}
                 />
               ) : null,
             )}
@@ -312,12 +300,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
               fill={STATE_1}
               stroke="#ffffff"
               strokeWidth={2}
-              label={{
-                value: '1',
-                position: 'top',
-                fill: STATE_1,
-                fontSize: 13.5,
-              }}
+              label={pointLabel('1', STATE_1, 8, 18, 'start', 700)}
             />
             <ReferenceDot
               x={c.state2.t}
@@ -326,12 +309,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
               fill={STATE_2}
               stroke="#ffffff"
               strokeWidth={2}
-              label={{
-                value: '2',
-                position: 'bottom',
-                fill: STATE_2,
-                fontSize: 13.5,
-              }}
+              label={pointLabel('2', STATE_2, 8, 18, 'start', 700)}
             />
           </LineChart>
         </ResponsiveContainer>

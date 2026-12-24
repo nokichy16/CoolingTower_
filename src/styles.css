@@ -1638,7 +1638,14 @@ html, body, .app { background: var(--bg); }
 .psychro-table th, .psychro-table td { white-space: normal; }
 .psychro-key { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
 @media (max-width: 600px) {
-  .psychro-table th, .psychro-table td { padding: 7px 4px; font-size: 12.5px; }
+  .psychro-table th, .psychro-table td { padding: 7px 4px; font-size: 13px; }
+  /* the fan table fits a phone without sideways scrolling */
+  .fan-table th, .fan-table td { padding-left: 3px; padding-right: 3px; }
+  .fan-table tbody th { white-space: normal; }
 }
-.psychro-table tbody th small { color: var(--text-faint); font-weight: 400; font-size: 12px; white-space: nowrap; }
+.psychro-table tbody th small { color: var(--text-faint); font-weight: 400; font-size: 13px; white-space: nowrap; }
 .psychro-table tbody td { white-space: nowrap; }
+
+/* legend entries stay whole; line keys sit at mid-height of the text */
+.chart-legend-row span { white-space: nowrap; }
+.stage-panel .chart-legend-row i.is-line, .stage-panel .chart-legend-row i.is-dash { width: 16px; height: 0; vertical-align: 4px; }

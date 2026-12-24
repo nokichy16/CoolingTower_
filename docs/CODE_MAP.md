@@ -24,7 +24,7 @@ this file was written.
 | `App.tsx` | Holds the single `TowerInputs` state, calls `solveTower` and `compareEliminators`, maps each warning to the stage that causes it, links velocity and dry-air mass flow, and lays out the sheet (tower + stage list) against the open stage. | `main.tsx` |
 | `styles.css` | All presentation. No numbers that affect results. | `main.tsx` |
 | `lib/psychrometrics.ts` | Moist-air primitives: `pSat`, `humidityRatio`, `omegaSat`, `enthalpy`, `hSat`, `density`, `vapourPressure`, `dewPoint`. Pure functions. | `lib/model.ts`, `lib/psychrometric-chart.ts` |
-| `lib/eliminators.ts` | Ruiz A–F geometries, `pressureCoefficient`, `collectionEfficiency`, `stokesNumber`, `airDynamicViscosity`, `evaluateRuizEliminator`, the supported-range limits, and the custom-performance option (`customEfficiency`, `customPressureDrop`). | `lib/model.ts`, `lib/stage-outputs.ts`, `components/StageResults.tsx`, `components/FanChart.tsx`, `components/FanTable.tsx`, `components/EliminatorPicker.tsx`, `components/CustomPerformanceEditor.tsx`, `components/chartTheme.ts` |
+| `lib/eliminators.ts` | Ruiz A–F geometries, `pressureCoefficient`, `collectionEfficiency`, `stokesNumber`, `airDynamicViscosity`, `evaluateRuizEliminator`, the supported-range limits, and the custom-performance option (`customEfficiency`, `customPressureDrop`). | `lib/model.ts`, `lib/stage-outputs.ts`, `components/StageResults.tsx`, `components/FanChart.tsx`, `components/FanTable.tsx`, `components/EliminatorPicker.tsx`, `components/CustomPerformanceEditor.tsx`, `components/chartTheme.tsx` |
 | `lib/droplet-distribution.ts` | The inlet log-normal by mass: `paramsFromMeanSigma`, `spread`, `cumulativeFunction`, `massBins`, `countHistogram`, `erf`, `massAboveCut`, `sigmaFromMinimum`, `minimumFromSigma`, and the grade-efficiency integral `efficiencySplit`. Also `massQuantile` and `sauterMeanDiameter`, which the app does not call. | `lib/model.ts`, `components/DropletDistribution.tsx`, `components/EliminatorCount.tsx` |
 | `lib/model.ts` | The whole calculation assembly: `solveTower`, `distributionParams`, `dryAirMassFlowFromVelocity`, `velocityFromDryAirMassFlow`, `compareEliminators`, `DEFAULT_INPUTS`, and the `TowerInputs` / `TowerResults` / `SolveIssue` types. The only place that produces results. | `App.tsx` and every component |
 | `lib/psychrometric-chart.ts` | Builds the psychrometric chart data: RH curves, constant-enthalpy lines, axis window, the two state points and the two-leg cooling path. Calculation only, no rendering. | `components/PsychrometricChart.tsx` |
@@ -36,9 +36,9 @@ this file was written.
 | `components/StageList.tsx` | Every stage's key outputs under the drawing, always visible, with the change indicator. | `App.tsx` |
 | `components/StageResults.tsx` | "Calculated values": every input and every calculated value, by stage, each with its formula. The open stage first, all stages behind a disclosure. | `App.tsx` |
 | `components/TowerGraphic.tsx` | The cooling-tower cutaway. Each labelled station shows one reading and selects that stage. | `App.tsx` |
-| `components/DropletDistribution.tsx` | Stage 1B: the drift inputs (`ṁ_circ`, `D_in`, `E`, `σ`, `d_min`, `d_max`) and the inlet relative-count graph in 5 µm classes. | `components/StagePanel.tsx` |
+| `components/DropletDistribution.tsx` | Stage 1B: the drift inputs (`ṁ_circ`, `D_in`, `E`, `σ`, `d_min`, `d_max`) and the inlet relative-count graph in classes of equal log width. | `components/StagePanel.tsx` |
 | `components/EliminatorOutput.tsx` | Stage 2 graph 1: cumulative drift mass below `d` in kg/s for inlet, captured and escaping, read straight from `split`. | `components/StagePanel.tsx` |
-| `components/EliminatorCount.tsx` | Stage 2 graph 2: relative droplet count per 5 µm class, inlet and escaping, with ε(d) on the right axis. | `components/StagePanel.tsx` |
+| `components/EliminatorCount.tsx` | Stage 2 graph 2: relative droplet count per class of equal log width, inlet and escaping, with ε(d) on the right axis. | `components/StagePanel.tsx` |
 | `components/EliminatorPicker.tsx` | Stage 2 table: A–F selection and drift comparison, plus the Custom switch that replaces the table with the editor. Holds its own hardcoded geometry strings. | `components/StagePanel.tsx` |
 | `components/CustomPerformanceEditor.tsx` | The custom option: a Δp field and ten draggable ε bars at 5–300 µm. | `components/StagePanel.tsx` |
 | `components/FanChart.tsx` | Stage 3 graph: ideal air power against face velocity for A–F and custom, with a marker at the selected velocity. | `components/StagePanel.tsx` |
@@ -48,7 +48,8 @@ this file was written.
 | `components/Formula.tsx` | Renders one formula string through KaTeX, or leaves it as text. Lazy-loaded. | `components/StageResults.tsx` |
 | `components/MathLabel.tsx` | Renders one short TeX symbol through KaTeX. Lazy-loaded. | `components/StageList.tsx` |
 | `components/ChangeValue.tsx` | A number plus how much it changed since the last input move, held for 3 s. | `components/StageList.tsx` |
-| `components/chartTheme.ts` | Shared graph colours, axis styles, axis labels, `diameterTicks`, `ELIMINATOR_COLORS`. | every chart, `FanTable`, `CustomPerformanceEditor` |
+| `components/logBins.ts` | `logClasses`: the size classes of equal log width drawn by both count graphs. | `components/DropletDistribution.tsx`, `components/EliminatorCount.tsx` |
+| `components/chartTheme.tsx` | Shared graph colours, axis styles, the log diameter axis, axis and point labels. | every chart, `FanTable`, `CustomPerformanceEditor` |
 | `components/selectOnKey.ts` | Enter/Space handler for the table rows that act as radio buttons. | `FanTable`, `EliminatorPicker` |
 
 ### `tests/`
@@ -394,7 +395,7 @@ in `src/lib/stage-outputs.ts`, which neither map lists. Also missing from
 both: `formula-tex.ts`, `format.ts`, `StageList.tsx`, `StageResults.tsx`,
 `EliminatorCount.tsx`, `EliminatorPicker.tsx`, `CustomPerformanceEditor.tsx`,
 `FanTable.tsx`, `Field.tsx`, `Formula.tsx`, `MathLabel.tsx`,
-`ChangeValue.tsx`, `chartTheme.ts`, `selectOnKey.ts`.
+`ChangeValue.tsx`, `chartTheme.tsx`, `selectOnKey.ts`.
 `PROJECT_CONTEXT.md` also attributes the ε(d) curve to
 `EliminatorOutput.tsx`; it is drawn in `EliminatorCount.tsx`.
 

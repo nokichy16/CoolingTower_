@@ -1,13 +1,9 @@
 /** Colours and Recharts props shared by every graph, so they look the same. */
 import type { CSSProperties } from 'react'
-import type { SelectionId } from '../lib/eliminators'
 
 export const GRID_STROKE = '#dde1e5'
-export const AXIS_STROKE = '#7f8790'
 export const AXIS_TEXT = '#2b3138'
 export const AXIS_FONT_SIZE = 13
-
-export const AXIS_TICK = { fill: AXIS_TEXT, fontSize: AXIS_FONT_SIZE }
 
 export const TOOLTIP_STYLE: CSSProperties = {
   background: '#ffffff',
@@ -15,24 +11,6 @@ export const TOOLTIP_STYLE: CSSProperties = {
   borderRadius: 8,
   color: '#252525',
   fontSize: 13.5,
-}
-
-export const SERIES = {
-  inlet: '#137f70',
-  inletSoft: 'rgba(19, 127, 112, 0.28)',
-  captured: '#b8641a',
-  escaping: '#2a78d6',
-  efficiency: '#6250d6',
-} as const
-
-export const ELIMINATOR_COLORS: Record<SelectionId, string> = {
-  A: '#2a78d6',
-  B: '#137f70',
-  C: '#6250d6',
-  D: '#b8641a',
-  E: '#c0397a',
-  F: '#6b7a1f',
-  custom: '#252525',
 }
 
 /** X-axis label under a chart. */
@@ -55,11 +33,7 @@ export const yLabel = (value: string, offset = 16) => ({
   style: { textAnchor: 'middle' as const },
 })
 
-/** Ticks every 50 µm from 0 to d_max. */
-export const diameterTicks = (dMaxUm: number) =>
-  Array.from({ length: Math.floor(dMaxUm / 50) + 1 }, (_, i) => i * 50)
-
-/* ---- Research-style figures (preview branch) ---- */
+/* ---- Research-style figures: ink axes, colour only on data ---- */
 export const INK = '#16191d'
 export const OKABE = { blue: '#0072B2', orange: '#D55E00', grey: '#8b9199' } as const
 export const RESEARCH_TICK = { fill: INK, fontSize: AXIS_FONT_SIZE }
@@ -83,5 +57,34 @@ export const endLabel =
   (p: { x?: number; y?: number; index?: number }) => (
     <text x={(p.x ?? 0) + 6} y={(p.y ?? 0) + 4 + dy} fill={color} fontSize={13} fontWeight={500}>
       {p.index === count - 1 ? text : ''}
+    </text>
+  )
+/** Rotated count-axis title, N / N with a "max" subscript. */
+export const countAxisLabel = ({ viewBox }: { viewBox?: { x?: number; y?: number; height?: number } }) => {
+  const x = (viewBox?.x ?? 0) + 20
+  const y = (viewBox?.y ?? 0) + (viewBox?.height ?? 0) / 2
+  return (
+    <text x={x} y={y} transform={`rotate(-90 ${x} ${y})`} textAnchor="middle" fill={AXIS_TEXT} fontSize={AXIS_FONT_SIZE}>
+      N / N<tspan dy={4} fontSize={11}>max</tspan>
+    </text>
+  )
+}
+/** Text beside a point, with a white edge so a curve behind it does not strike it through. */
+export const pointLabel =
+  (text: string, color: string, dx: number, dy: number, anchor: 'start' | 'middle' | 'end', weight = 500) =>
+  ({ viewBox }: { viewBox?: { x?: number; y?: number; width?: number; height?: number } }) => (
+    <text
+      x={(viewBox?.x ?? 0) + (viewBox?.width ?? 0) / 2 + dx}
+      y={(viewBox?.y ?? 0) + (viewBox?.height ?? 0) / 2 + dy}
+      textAnchor={anchor}
+      fill={color}
+      fontSize={AXIS_FONT_SIZE}
+      fontWeight={weight}
+      stroke="#ffffff"
+      strokeWidth={4}
+      strokeLinejoin="round"
+      paintOrder="stroke"
+    >
+      {text}
     </text>
   )

@@ -115,10 +115,8 @@ export function buildPsychrometricChart(
   if (maxT - minT < 18) maxT = Math.min(100, minT + 18)
   if (maxT <= minT) maxT = minT + 18
 
-  const minStateW = Math.min(state1.w, state2.w)
   const maxStateW = Math.max(state1.w, state2.w)
   // Classic chart layout: humidity ratio from zero.
-  void minStateW
   const yMin = 0
   const yMax = Math.max(8, Math.ceil((maxStateW * 1.35) / 5) * 5)
 

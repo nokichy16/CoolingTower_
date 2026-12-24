@@ -11,8 +11,9 @@ import {
 import { memo, useMemo } from 'react'
 import { distributionParams, type TowerInputs, type TowerResults } from '../lib/model'
 import { logClasses } from './logBins'
-import { fmt } from '../lib/format'
+import { fmt, sig } from '../lib/format'
 import {
+  countAxisLabel,
   D_MIN_AXIS,
   INK,
   logDiameterAxis,
@@ -21,7 +22,6 @@ import {
   RUIZ_FLOOR_UM,
   TOOLTIP_STYLE,
   xLabel,
-  yLabel,
 } from './chartTheme'
 
 interface EliminatorOutputProps {
@@ -29,9 +29,8 @@ interface EliminatorOutputProps {
   droplets: TowerResults['droplets']
 }
 
-
 /**
- * Drift eliminator output: relative number of droplets per 5 µm size class
+ * Drift eliminator output: relative number of droplets per size class of equal log width
  * entering (light) and escaping (solid) the eliminator, with the capture
  * efficiency ε(d) on the right axis.
  *   escaping mass in a class = (1 − ε(d_mid)) · inlet mass in the class
@@ -45,22 +44,18 @@ function EliminatorCount({
   const { efficiency, driftInlet } = droplets
   const data = useMemo(() => {
     const p = distributionParams({ dropletMean, dropletSigma, dropletDMax })
-    return logClasses(p, efficiency).map((r) => ({
-      ...r,
-      escKgs: 0,
-    }))
-  }, [dropletMean, dropletSigma, dropletDMax, efficiency])
-  void driftInlet
+    return logClasses(p, efficiency).map((r) => ({ ...r, escKgs: driftInlet * r.escMass }))
+  }, [dropletMean, dropletSigma, dropletDMax, efficiency, driftInlet])
 
   return (
     <section className="stage-graph" aria-labelledby="eliminator-count-title">
       <h3 className="input-group-title" id="eliminator-count-title">
-        Droplet count per size class (equal log width)
+        Droplet count per size class
       </h3>
       <div className="chart-legend-row">
         <span><i style={{ background: 'transparent', border: `1px solid ${OKABE.grey}` }} />Inlet</span>
         <span><i style={{ background: OKABE.blue }} />Escaping</span>
-        <span><i className="is-dash is-dotted" style={{ color: INK }} />ε(d), right axis</span>
+        <span><i className="is-dash is-dotted" style={{ color: INK }} />ε(d)</span>
       </div>
       <div className="chart-box">
       <ResponsiveContainer width="100%" height="100%">
@@ -68,9 +63,9 @@ function EliminatorCount({
           data={data}
           margin={{ top: 16, right: 4, bottom: 8, left: -6 }}
         >
-          <ReferenceArea yAxisId="n" x1={D_MIN_AXIS} x2={RUIZ_FLOOR_UM} fill={INK} fillOpacity={0.06} stroke="none"
-            label={{ value: '< 25 µm', position: 'insideTopLeft', fill: '#4b525a', fontSize: 12 }} />
-          <XAxis dataKey="d" {...logDiameterAxis(dropletDMax)} label={xLabel('d  (µm)')} />
+          <ReferenceArea yAxisId="n" x1={D_MIN_AXIS} x2={Math.min(RUIZ_FLOOR_UM, dropletDMax)} fill={INK} fillOpacity={0.06} stroke="none"
+            label={{ value: '< 25 µm', position: 'insideTopLeft', fill: '#4b525a', fontSize: 13 }} />
+          <XAxis dataKey="d" {...logDiameterAxis(dropletDMax)} padding={{ right: 10 }} label={xLabel('d  (µm), classes of equal log width')} />
           <YAxis
             yAxisId="n"
             domain={[0, 1]}
@@ -79,7 +74,7 @@ function EliminatorCount({
             stroke={INK}
             tickSize={5}
             width={56}
-            label={yLabel('N / N_max')}
+            label={countAxisLabel}
           />
           <YAxis
             yAxisId="e"
@@ -94,8 +89,12 @@ function EliminatorCount({
           />
           <Tooltip
             contentStyle={TOOLTIP_STYLE}
-            formatter={(value: number, name: string) =>
-              name === 'eps' ? [`${fmt(value, 1)} %`, 'ε'] : [fmt(value, 3), name === 'escaping' ? 'Escaping' : 'Inlet']
+            formatter={(value: number, name: string, item) =>
+              name === 'eps'
+                ? [`${fmt(value, 1)} %`, 'Capture ε']
+                : name === 'escaping'
+                  ? [`${fmt(value, 3)}  (${sig(item.payload.escKgs, 3)} kg/s)`, 'Escaping']
+                  : [fmt(value, 3), 'Inlet']
             }
             labelFormatter={(_d, items) => {
               const r = items?.[0]?.payload
