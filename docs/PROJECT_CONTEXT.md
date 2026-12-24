@@ -287,6 +287,7 @@ discard it, revise it, or approve it.
 | 2026-11-17 | PR #19 | Clean-contrast look (one white workspace, no panel borders); formulas and output symbols in KaTeX; droplet log mean renamed μ_ln; IBM Plex bundled with the site. | Deployed |
 | 2026-11-18 | PR #20 (`19f783f`) | Long result values wrap instead of overlapping; Custom eliminator is a switch that replaces the A–F table; text floor 13 px (tables 14 px), darker greys, larger tower labels; added `CLAUDE.md`. | Deployed |
 | 2026-11-18 | Branch `fix-doc-errors` | Added `docs/CODE_MAP.md` (file map, physics map, consistency findings) and corrected the documentation errors it found in `README.md` and this file. | Merge when approved |
+| 2026-12-24 | Branch `claude/project-thread-m1hq6w` | Research-style graphs: log diameter axis from 2 um, count classes of equal log width instead of 5 um, line names at the line ends, a shaded band below 25 um, and a printed-chart layout for the recovery chart. Display only; no model change. | Merge when approved |
 
 Earlier commit `a8a119e` contained a cycles-derived water balance. That model is
 historical and is not part of the current direct-plume boundary. If a future
@@ -328,8 +329,10 @@ asking the user to specify cycles independently.
 - `src/components/DropletDistribution.tsx`: drift inputs and inlet count graph.
 - `src/components/EliminatorOutput.tsx`: cumulative drift mass below d in kg/s
   for the inlet, captured and escaping parts.
-- `src/components/EliminatorCount.tsx`: droplet count per 5 um class, inlet and
-  escaping, with eps(d) on the right axis.
+- `src/components/EliminatorCount.tsx`: droplet count per size class of equal
+  log width, inlet and escaping, with eps(d) on the right axis.
+- `src/components/logBins.ts`: the equal log-width size classes both count
+  graphs draw.
 - `src/components/EliminatorPicker.tsx`: A-F selection and drift comparison in
   one table, plus the Custom switch.
 - `src/components/CustomPerformanceEditor.tsx`: the custom Δp field and the
@@ -345,7 +348,7 @@ asking the user to specify cycles independently.
 - `src/components/Formula.tsx`, `src/components/MathLabel.tsx`: KaTeX rendering
   of a formula string and of a short symbol.
 - `src/components/ChangeValue.tsx`: a number plus how much it changed.
-- `src/components/chartTheme.ts`: shared graph colours and axis styles.
+- `src/components/chartTheme.tsx`: shared graph colours and axis styles.
 - `src/components/selectOnKey.ts`: Enter and Space handling for table rows that
   act as radio buttons.
 - `docs/CODE_MAP.md`: file map, flow diagram, step-by-step physics map with

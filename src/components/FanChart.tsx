@@ -1,6 +1,5 @@
 import { memo, useMemo } from 'react'
 import {
-  CartesianGrid,
   Line,
   LineChart,
   ReferenceDot,
@@ -23,10 +22,10 @@ import {
 } from '../lib/eliminators'
 import { fmt } from '../lib/format'
 import {
-  AXIS_STROKE,
-  AXIS_TICK,
-  ELIMINATOR_COLORS,
-  GRID_STROKE,
+  endLabel,
+  INK,
+  OKABE,
+  RESEARCH_TICK,
   TOOLTIP_STYLE,
   xLabel,
   yLabel,
@@ -62,7 +61,7 @@ function FanChart({
   const rawMax = Math.max(6, velocity * 1.15)
   const tickStep = rawMax <= 6 ? 1 : rawMax <= 15 ? 2 : rawMax <= 40 ? 5 : 10
   const uMax = Math.ceil(rawMax / tickStep) * tickStep
-  const xTicks = [U_MIN, ...Array.from({ length: uMax / tickStep }, (_, i) => (i + 1) * tickStep)]
+  const xTicks = Array.from({ length: uMax / tickStep }, (_, i) => (i + 1) * tickStep)
 
   const { data, dotPower } = useMemo(() => {
     const mu = airDynamicViscosity(t)
@@ -76,12 +75,28 @@ function FanChart({
     }
     const rows = Array.from({ length: STEPS + 1 }, (_, i) => {
       const u = U_MIN + (i * (uMax - U_MIN)) / STEPS
-      const row: Record<string, number> = { u: Number(u.toFixed(2)) }
+      const row: Record<string, number> = { u: Number(u.toFixed(4)) }
       for (const id of IDS) row[id] = powerAt(id, u)
       return row
     })
     return { data: rows, dotPower: powerAt(dotId, velocity) }
   }, [rho, t, flowArea, velocity, customDp, uMax, dotId])
+
+  // End labels: spread names that would overlap (at least 14 px apart; the scale here is set low so short plots are safe).
+  const labelShift = useMemo(() => {
+    const last = data[data.length - 1]
+    const top = Math.max(...shown.map((id) => last[id]))
+    const px = (v: number) => (1 - v / (top || 1)) * 200
+    const ends = shown.map((id) => ({ id, y: px(last[id]) })).sort((a, b) => a.y - b.y)
+    const out: Record<string, number> = {}
+    let prev = -Infinity
+    for (const e of ends) {
+      const y = Math.max(e.y, prev + 14)
+      out[e.id] = y - e.y
+      prev = y
+    }
+    return out
+  }, [data, shown])
 
   return (
     <section className="stage-graph" aria-labelledby="fan-chart-title">
@@ -90,23 +105,24 @@ function FanChart({
       </h3>
       <div className="chart-box">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 14, right: 18, bottom: 8, left: 0 }}>
-          <CartesianGrid stroke={GRID_STROKE} />
+        <LineChart data={data} margin={{ top: 14, right: 58, bottom: 8, left: 0 }}>
           <XAxis
             dataKey="u"
             type="number"
             domain={[U_MIN, uMax]}
             ticks={xTicks}
-            tick={AXIS_TICK}
-            stroke={AXIS_STROKE}
-            label={xLabel('Face velocity u  (m/s)')}
+            tick={RESEARCH_TICK}
+            stroke={INK}
+            tickSize={5}
+            label={xLabel('u  (m/s)')}
           />
           <YAxis
-            tick={AXIS_TICK}
-            stroke={AXIS_STROKE}
+            tick={RESEARCH_TICK}
+            stroke={INK}
+            tickSize={5}
             width={72}
             tickFormatter={(v: number) => fmt(v, 0)}
-            label={yLabel('Fan air power  (kW)')}
+            label={yLabel('P  (kW)')}
           />
           <Tooltip
             contentStyle={TOOLTIP_STYLE}
@@ -114,27 +130,33 @@ function FanChart({
             labelFormatter={(u) => `u = ${fmt(Number(u), 1)} m/s`}
             itemSorter={(item) => -(item.value as number)}
           />
-          {shown.map((id) => (
-            <Line
-              key={id}
-              dataKey={id}
-              type="monotone"
-              stroke={ELIMINATOR_COLORS[id]}
-              strokeWidth={id === selected || view !== 'all' ? 3.2 : 2}
-              strokeOpacity={id === selected || view !== 'all' ? 1 : 0.75}
-              dot={false}
-              isAnimationActive={false}
-            />
-          ))}
+          {/* the selected line last, so it is drawn on top */}
+          {[...shown.filter((id) => id !== selected), ...shown.filter((id) => id === selected)].map((id) => {
+            const sel = id === selected || view !== 'all'
+            const color = sel ? OKABE.blue : OKABE.grey
+            return (
+              <Line
+                key={id}
+                dataKey={id}
+                type="monotone"
+                stroke={color}
+                strokeWidth={sel ? 2.2 : 1.1}
+                strokeOpacity={sel ? 1 : 0.6}
+                dot={false}
+                isAnimationActive={false}
+                label={endLabel(selectionName(id), sel ? OKABE.blue : '#5d646c', data.length, labelShift[id] ?? 0)}
+              />
+            )
+          })}
           {velocity >= U_MIN && (
-            <ReferenceLine x={velocity} stroke="#8a857c" strokeDasharray="4 3" />
+            <ReferenceLine x={velocity} stroke="#4b525a" strokeDasharray="4 4" />
           )}
           {velocity >= U_MIN && (
             <ReferenceDot
               x={velocity}
               y={dotPower}
               r={5}
-              fill={ELIMINATOR_COLORS[dotId]}
+              fill={OKABE.blue}
               stroke="#fff"
               strokeWidth={2}
             />

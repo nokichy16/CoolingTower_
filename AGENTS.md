@@ -59,7 +59,7 @@ current local working copy.
 - Keep the main calculation assembly in `src/lib/model.ts`.
 - Keep stage names, order and colours in `src/lib/stages.ts`.
 - Keep shared graph colours and axis styles in
-  `src/components/chartTheme.ts`.
+  `src/components/chartTheme.tsx`.
 - Keep the slider-plus-number input in `src/components/Field.tsx` and each
   stage's inputs and graphs in `src/components/StagePanel.tsx`.
 - Keep the psychrometric chart calculation and rendering separated between

@@ -9,9 +9,8 @@
  * plain markup underneath the plot, where they stay legible at any width.
  */
 
-import { memo, useMemo } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import {
-  CartesianGrid,
   Line,
   LineChart,
   ReferenceDot,
@@ -27,17 +26,18 @@ import {
   type PsychrometricChartData,
 } from '../lib/psychrometric-chart'
 import { fmt } from '../lib/format'
-import { AXIS_STROKE, AXIS_TEXT, GRID_STROKE } from './chartTheme'
+import { INK, OKABE, pointLabel } from './chartTheme'
 
-const AXIS = AXIS_TEXT
-const GRID = GRID_STROKE
-const LINE = AXIS_STROKE
-const RH_MAIN = '#2a78d6'
-const RH_FAINT = 'rgba(42, 120, 214, 0.38)'
-const ENTHALPY = 'rgba(184, 100, 26, 0.55)'
-const PATH = '#252525'
-const STATE_1 = '#b8641a'
-const STATE_2 = '#137f70'
+// Research style: the chart's reference curves in ink and grey; colour only
+// on the process path and its two states.
+const AXIS = INK
+const LINE = INK
+const RH_MAIN = INK
+const RH_FAINT = 'rgba(22, 25, 29, 0.28)'
+const ENTHALPY = 'rgba(22, 25, 29, 0.38)'
+const PATH = OKABE.blue
+const STATE_1 = OKABE.orange
+const STATE_2 = OKABE.blue
 
 function ticksBetween(min: number, max: number, step: number): number[] {
   const out: number[] = []
@@ -110,8 +110,23 @@ function ChartTooltip({ active, label, payload, chart }: TooltipProps) {
   )
 }
 
+/** True on phone widths: fewer curve labels so they do not overlap. */
+function useNarrow(): boolean {
+  const q = '(max-width: 600px)'
+  const [narrow, setNarrow] = useState(() => typeof matchMedia === 'function' && matchMedia(q).matches)
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return
+    const m = matchMedia(q)
+    const on = () => setNarrow(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return narrow
+}
+
 function PsychrometricChart({ r }: { r: TowerResults }) {
   const c = useMemo(() => buildPsychrometricChart(r), [r])
+  const narrow = useNarrow()
   const processPoints = c.rows.flatMap((row) => {
     const w = row[c.processKey]
     return typeof w === 'number' ? [{ x: row.t, y: w }] : []
@@ -134,9 +149,8 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
         Recovery process
       </h3>
       <div className="chart-legend-row" aria-label="Chart legend">
-        <span><i style={{ background: RH_MAIN }} />Relative humidity</span>
-        <span><i className="is-dash" style={{ borderColor: STATE_1 }} />Enthalpy (kJ/kg da)</span>
-        <span><i style={{ background: PATH }} />Process path</span>
+        <span><i className="is-dash" style={{ borderColor: ENTHALPY }} />Enthalpy h (kJ/kg da)</span>
+        <span><i className="is-line" style={{ color: PATH }} />Process path</span>
         <span><i className="is-dot is-filled" style={{ background: STATE_1 }} />1 · Recovery inlet</span>
         <span><i className="is-dot is-filled" style={{ background: STATE_2 }} />2 · Recovery state</span>
       </div>
@@ -150,7 +164,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={c.rows}
-            margin={{ top: 18, right: 34, bottom: 8, left: -6 }}
+            margin={{ top: 22, right: 4, bottom: 16, left: 22 }}
           >
             <defs>
               <marker
@@ -165,22 +179,22 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                 <path d="M 0 0 L 10 5 L 0 10 z" fill={PATH} />
               </marker>
             </defs>
-            <CartesianGrid stroke={GRID} strokeDasharray="0" />
             <XAxis
               dataKey="t"
               type="number"
               domain={[c.minT, c.maxT]}
-              ticks={ticksBetween(c.minT, c.maxT, 2)}
+              ticks={ticksBetween(c.minT, c.maxT, 5)}
               allowDataOverflow
-              tick={{ fill: AXIS, fontSize: 12.5 }}
+              tick={{ fill: AXIS, fontSize: 13 }}
+              tickSize={5}
               stroke={LINE}
               tickFormatter={(v: number) => `${fmt(v, 0)}`}
               label={{
-                value: 'Dry-bulb temperature  (°C)',
-                position: 'insideBottom',
-                offset: -4,
+                value: 'Dry-bulb temperature T (°C)',
+                position: 'bottom',
+                offset: 0,
                 fill: AXIS,
-                fontSize: 12.5,
+                fontSize: 13,
               }}
             />
             <YAxis
@@ -188,16 +202,19 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
               domain={[c.yMin, c.yMax]}
               ticks={ticksBetween(c.yMin, c.yMax, 5)}
               allowDataOverflow
-              width={62}
-              tick={{ fill: AXIS, fontSize: 12.5 }}
+              orientation="right"
+              width={58}
+              tick={{ fill: AXIS, fontSize: 13 }}
+              tickSize={5}
               stroke={LINE}
               label={{
-                value: 'Humidity ratio W  (g/kg da)',
-                angle: -90,
-                position: 'insideLeft',
-                offset: 14,
+                value: 'Humidity ratio W (g/kg da)',
+                angle: 90,
+                position: 'insideRight',
+                offset: 0,
                 fill: AXIS,
-                fontSize: 12.5,
+                fontSize: 13,
+                style: { textAnchor: 'middle' },
               }}
             />
             <Tooltip content={<ChartTooltip chart={c} />} />
@@ -208,7 +225,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                 type="monotone"
                 dataKey={s.key}
                 stroke={ENTHALPY}
-                strokeWidth={1.2}
+                strokeWidth={1}
                 strokeDasharray="5 4"
                 dot={false}
                 activeDot={false}
@@ -223,7 +240,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                 type="monotone"
                 dataKey={s.key}
                 stroke={s.key === 'rh100' ? RH_MAIN : RH_FAINT}
-                strokeWidth={s.key === 'rh100' ? 2 : 1.2}
+                strokeWidth={s.key === 'rh100' ? 1.6 : 0.9}
                 dot={false}
                 activeDot={false}
                 connectNulls={false}
@@ -231,34 +248,25 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
               />
             ))}
 
-            {c.enthalpySeries.map((s) => (
+            {c.enthalpySeries.filter((_, i) => !narrow || i % 2 === 1).map((s) => (
               <ReferenceDot
                 key={`label-${s.key}`}
                 x={s.labelT}
                 y={s.labelW}
                 r={0}
-                label={{
-                  value: s.label,
-                  position: 'insideBottomRight',
-                  fill: '#8a4a13',
-                  fontSize: 12.5,
-                }}
+                label={pointLabel(s.label, '#5d646c', -5, -5, 'end')}
               />
             ))}
 
+            {/* the saturation curve needs no label: it is the chart's edge */}
             {c.rhSeries.map((s) =>
-              s.label ? (
+              s.label && s.key !== 'rh100' && (!narrow || Number(s.key.slice(2)) % 20 === 0) ? (
                 <ReferenceDot
                   key={`label-${s.key}`}
                   x={s.labelT}
                   y={s.labelW}
                   r={0}
-                  label={{
-                    value: s.label,
-                    position: 'insideTopLeft',
-                    fill: '#1f5fae',
-                    fontSize: 12.5,
-                  }}
+                  label={pointLabel(s.label, '#3c434b', -4, 4, 'end')}
                 />
               ) : null,
             )}
@@ -268,7 +276,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
                 type="monotone"
                 dataKey={c.processKey}
                 stroke={PATH}
-                strokeWidth={2.4}
+                strokeWidth={2.2}
                 dot={false}
                 activeDot={false}
                 connectNulls={false}
@@ -280,7 +288,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
               <ReferenceLine
                 segment={[processArrow.start, processArrow.end]}
                 stroke={PATH}
-                strokeWidth={2.4}
+                strokeWidth={2.2}
                 markerEnd="url(#psychro-process-arrow)"
               />
             )}
@@ -292,12 +300,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
               fill={STATE_1}
               stroke="#ffffff"
               strokeWidth={2}
-              label={{
-                value: '1',
-                position: 'top',
-                fill: STATE_1,
-                fontSize: 13.5,
-              }}
+              label={pointLabel('1', STATE_1, 8, 18, 'start', 700)}
             />
             <ReferenceDot
               x={c.state2.t}
@@ -306,12 +309,7 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
               fill={STATE_2}
               stroke="#ffffff"
               strokeWidth={2}
-              label={{
-                value: '2',
-                position: 'bottom',
-                fill: STATE_2,
-                fontSize: 13.5,
-              }}
+              label={pointLabel('2', STATE_2, 8, 18, 'start', 700)}
             />
           </LineChart>
         </ResponsiveContainer>
@@ -319,31 +317,21 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
       </div>
 
       <div className="psychro-table-wrap">
+        {/* quantities down, states across: three columns fit a phone */}
         <table className="psychro-table">
           <thead>
             <tr>
               <th>State</th>
-              <th>Temperature</th>
-              <th>Relative humidity</th>
-              <th>Humidity ratio</th>
-              <th>Enthalpy</th>
+              <th><span className="psychro-key" style={{ background: STATE_1 }} />1 · Recovery inlet</th>
+              <th><span className="psychro-key" style={{ background: STATE_2 }} />2 · Recovery state</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <th>1 · Recovery inlet</th>
-              <td>{fmt(c.state1.t, 1)} °C</td>
-              <td>{fmt(c.state1.rh, 1)}%</td>
-              <td>{fmt(c.state1.w, 2)} g/kg da</td>
-              <td>{fmt(c.state1.h, 2)} kJ/kg da</td>
-            </tr>
-            <tr>
-              <th>2 · Recovery state</th>
-              <td>{fmt(c.state2.t, 1)} °C</td>
-              <td>Saturated</td>
-              <td>{fmt(c.state2.w, 2)} g/kg da</td>
-              <td>{fmt(c.state2.h, 2)} kJ/kg da</td>
-            </tr>
+            {/* units in the row name, so values never wrap */}
+            <tr><th>Temperature <small>°C</small></th><td>{fmt(c.state1.t, 1)}</td><td>{fmt(c.state2.t, 1)}</td></tr>
+            <tr><th>Relative humidity <small>%</small></th><td>{fmt(c.state1.rh, 1)}</td><td>100</td></tr>
+            <tr><th>Humidity ratio <small>g/kg da</small></th><td>{fmt(c.state1.w, 2)}</td><td>{fmt(c.state2.w, 2)}</td></tr>
+            <tr><th>Enthalpy <small>kJ/kg da</small></th><td>{fmt(c.state1.h, 2)}</td><td>{fmt(c.state2.h, 2)}</td></tr>
           </tbody>
         </table>
       </div>

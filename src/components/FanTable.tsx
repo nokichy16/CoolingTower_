@@ -1,7 +1,7 @@
 import type { EliminatorComparisonRow, TowerInputs } from '../lib/model'
 import { selectionName, type SelectionId } from '../lib/eliminators'
 import { fmt } from '../lib/format'
-import { ELIMINATOR_COLORS } from './chartTheme'
+import { OKABE } from './chartTheme'
 import { selectOnKey } from './selectOnKey'
 
 /**
@@ -63,7 +63,7 @@ export default function FanTable({
                 onKeyDown={selectOnKey(() => onSelect(row.id))}
               >
                 <th scope="row">
-                  <i style={{ background: ELIMINATOR_COLORS[row.id] }} />
+                  <i style={{ background: on ? OKABE.blue : OKABE.grey, opacity: on ? 1 : 0.6 }} />
                   {selectionName(row.id)} · {row.type}
                 </th>
                 <td className="num">{fmt(row.pressureCoefficient, 2)}</td>
