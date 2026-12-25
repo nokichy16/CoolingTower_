@@ -16,6 +16,7 @@ import {
 } from '../lib/droplet-distribution'
 import { fmt } from '../lib/format'
 import Field from './Field'
+import { clampToLimit, INPUT_LIMITS } from '../lib/input-limits'
 import {
   countAxisLabel,
   INK,
@@ -61,8 +62,7 @@ export default function DropletDistribution({
             sym="ṁ_circ"
             unit="kg/s"
             value={inputs.circulatingWaterFlow}
-            min={1}
-            max={2000}
+            {...INPUT_LIMITS.circulatingWaterFlow}
             step={1}
             digits={0}
             onChange={(value) => onChange({ circulatingWaterFlow: value })}
@@ -72,8 +72,7 @@ export default function DropletDistribution({
             sym="D_in"
             unit="%"
             value={inputs.inletDriftRate}
-            min={0}
-            max={5}
+            {...INPUT_LIMITS.inletDriftRate}
             step={0.01}
             digits={2}
             onChange={(value) => onChange({ inletDriftRate: value })}
@@ -89,8 +88,7 @@ export default function DropletDistribution({
             sym="E"
             unit="µm"
             value={inputs.dropletMean}
-            min={2}
-            max={300}
+            {...INPUT_LIMITS.dropletMean}
             step={0.5}
             digits={1}
             onChange={(value) => onChange({ dropletMean: value })}
@@ -100,8 +98,7 @@ export default function DropletDistribution({
             sym="σ"
             unit=""
             value={inputs.dropletSigma}
-            min={0.05}
-            max={1.5}
+            {...INPUT_LIMITS.dropletSigma}
             step={0.005}
             digits={3}
             onChange={(value) => onChange({ dropletSigma: value })}
@@ -111,14 +108,16 @@ export default function DropletDistribution({
             sym="d_min"
             unit="µm"
             value={Number(p.dMinUm.toFixed(1))}
-            min={Math.max(0.1, Number(minimumFromSigma(inputs.dropletMean, 1.5).toFixed(1)))}
-            max={Number(minimumFromSigma(inputs.dropletMean, 0.05).toFixed(1))}
+            min={Math.max(0.1, Number(minimumFromSigma(inputs.dropletMean, INPUT_LIMITS.dropletSigma.max).toFixed(1)))}
+            max={Number(minimumFromSigma(inputs.dropletMean, INPUT_LIMITS.dropletSigma.min).toFixed(1))}
             step={0.1}
             digits={1}
             onChange={(value) =>
               onChange({
-                dropletSigma: Number(
-                  sigmaFromMinimum(value, inputs.dropletMean).toFixed(4),
+                // d_min bounds are rounded to 0.1 µm, so keep σ in its range.
+                dropletSigma: clampToLimit(
+                  Number(sigmaFromMinimum(value, inputs.dropletMean).toFixed(4)),
+                  INPUT_LIMITS.dropletSigma,
                 ),
               })
             }
@@ -128,8 +127,7 @@ export default function DropletDistribution({
             sym="d_max"
             unit="µm"
             value={inputs.dropletDMax}
-            min={10}
-            max={1000}
+            {...INPUT_LIMITS.dropletDMax}
             step={10}
             digits={0}
             onChange={(value) => onChange({ dropletDMax: value })}

@@ -3,6 +3,7 @@ import type { EliminatorComparisonRow, TowerInputs, TowerResults } from '../lib/
 import type { SelectionId } from '../lib/eliminators'
 import { groupOf, STAGE_META, type StageId } from '../lib/stages'
 import Field from './Field'
+import { INPUT_LIMITS } from '../lib/input-limits'
 import CustomPerformanceEditor from './CustomPerformanceEditor'
 import EliminatorPicker from './EliminatorPicker'
 import FanTable from './FanTable'
@@ -92,8 +93,7 @@ export default function StagePanel({
               sym="T₄"
               unit="°C"
               value={inputs.plumeTemperature}
-              min={5}
-              max={80}
+              {...INPUT_LIMITS.plumeTemperature}
               step={0.5}
               onChange={set('plumeTemperature')}
             />
@@ -102,8 +102,7 @@ export default function StagePanel({
               sym="RH₄"
               unit="%"
               value={inputs.plumeRh}
-              min={5}
-              max={100}
+              {...INPUT_LIMITS.plumeRh}
               step={1}
               digits={0}
               onChange={set('plumeRh')}
@@ -113,8 +112,8 @@ export default function StagePanel({
               sym="P"
               unit="kPa"
               value={inputs.pressure / 1000}
-              min={80}
-              max={105}
+              min={INPUT_LIMITS.pressure.min / 1000}
+              max={INPUT_LIMITS.pressure.max / 1000}
               step={0.1}
               onChange={(value) => onChange({ pressure: value * 1000 })}
             />
@@ -129,8 +128,7 @@ export default function StagePanel({
               sym="A"
               unit="m²"
               value={inputs.flowArea}
-              min={5}
-              max={250}
+              {...INPUT_LIMITS.flowArea}
               step={0.05}
               digits={2}
               onChange={set('flowArea')}
@@ -140,8 +138,7 @@ export default function StagePanel({
               sym="u₄"
               unit="m/s"
               value={inputs.plumeVelocity}
-              min={1}
-              max={100}
+              {...INPUT_LIMITS.plumeVelocity}
               step={0.001}
               digits={3}
               onChange={set('plumeVelocity')}
@@ -216,8 +213,7 @@ export default function StagePanel({
               sym="ΔT_dew"
               unit="°C"
               value={inputs.coolingBelowDewPoint}
-              min={0}
-              max={25}
+              {...INPUT_LIMITS.coolingBelowDewPoint}
               step={0.5}
               onChange={set('coolingBelowDewPoint')}
             />
@@ -226,8 +222,7 @@ export default function StagePanel({
               sym="CoC"
               unit=""
               value={inputs.cyclesOfConcentration}
-              min={2}
-              max={15}
+              {...INPUT_LIMITS.cyclesOfConcentration}
               step={0.1}
               digits={1}
               onChange={set('cyclesOfConcentration')}

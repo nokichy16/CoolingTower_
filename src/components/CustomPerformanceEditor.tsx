@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { CUSTOM_SIZES_UM, type CustomPerformance } from '../lib/eliminators'
 import type { TowerInputs } from '../lib/model'
 import Field from './Field'
+import { INPUT_LIMITS } from '../lib/input-limits'
 import { GRID_STROKE } from './chartTheme'
 
 const W = 600
@@ -90,8 +91,7 @@ export default function CustomPerformanceEditor({
         sym="Δp"
         unit="Pa"
         value={value.pressureDropPa}
-        min={0}
-        max={300}
+        {...INPUT_LIMITS.customPressureDrop}
         step={0.5}
         digits={1}
         onChange={(v) => onChange({ ...value, pressureDropPa: v })}
