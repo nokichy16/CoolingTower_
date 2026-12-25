@@ -10,6 +10,7 @@ import {
   type TowerInputs,
 } from './lib/model'
 import { SELECTIONS, type SelectionId } from './lib/eliminators'
+import { clampToLimit, INPUT_LIMITS } from './lib/input-limits'
 import type { StageId } from './lib/stages'
 import StagePanel from './components/StagePanel'
 import StageList from './components/StageList'
@@ -67,11 +68,15 @@ export default function App() {
     dryAirMassFlowFromVelocity(results.plume.rho, inputs.flowArea, velocity, results.plume.omega)
   const setDryAirMassFlow = (dryAirMassFlow: number) =>
     patch({
-      plumeVelocity: velocityFromDryAirMassFlow(
-        dryAirMassFlow,
-        results.plume.rho,
-        inputs.flowArea,
-        results.plume.omega,
+      // The mass-flow field rounds to 0.1 kg/s, so keep u₄ in its range.
+      plumeVelocity: clampToLimit(
+        velocityFromDryAirMassFlow(
+          dryAirMassFlow,
+          results.plume.rho,
+          inputs.flowArea,
+          results.plume.omega,
+        ),
+        INPUT_LIMITS.plumeVelocity,
       ),
     })
   const visibleIssues = results.issues.filter((issue) => !issue.code.startsWith('ruiz-'))
@@ -126,8 +131,8 @@ export default function App() {
               graphInputs={graphInputs}
               graphResults={graphResults}
               comparison={comparison}
-              dryAirMassFlowMin={dryAirMassFlowAtVelocity(1)}
-              dryAirMassFlowMax={dryAirMassFlowAtVelocity(100)}
+              dryAirMassFlowMin={dryAirMassFlowAtVelocity(INPUT_LIMITS.plumeVelocity.min)}
+              dryAirMassFlowMax={dryAirMassFlowAtVelocity(INPUT_LIMITS.plumeVelocity.max)}
               onChange={patch}
               onDryAirMassFlowChange={setDryAirMassFlow}
               onSelectEliminator={selectEliminator}
