@@ -13,6 +13,7 @@ import {
   type TowerInputs,
   type TowerResults,
 } from './model.ts'
+import { INPUT_LIMITS, type Limit } from './input-limits.ts'
 
 const BOM = '﻿'
 const HEADER = ['Quantity', 'Value'] as const
@@ -24,14 +25,15 @@ interface InputRow {
   /** Written, and noted as missing, only for a custom eliminator. */
   customOnly: boolean
   text: (i: TowerInputs) => string
-  /** Apply the text to the inputs; false when the text is not valid. */
-  apply: (i: TowerInputs, text: string) => boolean
+  /** Apply the text to the inputs; on failure, the reason for the note. */
+  apply: (i: TowerInputs, text: string) => string | null
 }
 
 function numberRow(
   label: string,
   get: (i: TowerInputs) => number,
   set: (i: TowerInputs, v: number) => void,
+  limit: Limit,
   customOnly = false,
 ): InputRow {
   return {
@@ -42,46 +44,50 @@ function numberRow(
       // A spreadsheet set to a decimal comma saves 0.2 as "0,2".
       const t = text.trim()
       const v = t === '' ? NaN : Number(/^-?\d+,\d+$/.test(t) ? t.replace(',', '.') : t)
-      if (!Number.isFinite(v)) return false
+      if (!Number.isFinite(v)) return 'Not a valid value'
+      if (v < limit.min || v > limit.max) {
+        return `Value ${v} is not from ${limit.min} to ${limit.max}`
+      }
       set(i, v)
-      return true
+      return null
     },
   }
 }
 
 const INPUT_ROWS: InputRow[] = [
-  numberRow('Plume temperature T₄ (°C)', (i) => i.plumeTemperature, (i, v) => { i.plumeTemperature = v }),
-  numberRow('Relative humidity RH₄ (%)', (i) => i.plumeRh, (i, v) => { i.plumeRh = v }),
-  numberRow('Pressure P (Pa)', (i) => i.pressure, (i, v) => { i.pressure = v }),
-  numberRow('Flow area A (m²)', (i) => i.flowArea, (i, v) => { i.flowArea = v }),
-  numberRow('Velocity u₄ (m/s)', (i) => i.plumeVelocity, (i, v) => { i.plumeVelocity = v }),
-  numberRow('Circulating water ṁ_circ (kg/s)', (i) => i.circulatingWaterFlow, (i, v) => { i.circulatingWaterFlow = v }),
-  numberRow('Inlet drift rate D_in (%)', (i) => i.inletDriftRate, (i, v) => { i.inletDriftRate = v }),
-  numberRow('Mean diameter E (µm)', (i) => i.dropletMean, (i, v) => { i.dropletMean = v }),
-  numberRow('σ of ln d', (i) => i.dropletSigma, (i, v) => { i.dropletSigma = v }),
-  numberRow('Largest droplet d_max (µm)', (i) => i.dropletDMax, (i, v) => { i.dropletDMax = v }),
+  numberRow('Plume temperature T₄ (°C)', (i) => i.plumeTemperature, (i, v) => { i.plumeTemperature = v }, INPUT_LIMITS.plumeTemperature),
+  numberRow('Relative humidity RH₄ (%)', (i) => i.plumeRh, (i, v) => { i.plumeRh = v }, INPUT_LIMITS.plumeRh),
+  numberRow('Pressure P (Pa)', (i) => i.pressure, (i, v) => { i.pressure = v }, INPUT_LIMITS.pressure),
+  numberRow('Flow area A (m²)', (i) => i.flowArea, (i, v) => { i.flowArea = v }, INPUT_LIMITS.flowArea),
+  numberRow('Velocity u₄ (m/s)', (i) => i.plumeVelocity, (i, v) => { i.plumeVelocity = v }, INPUT_LIMITS.plumeVelocity),
+  numberRow('Circulating water ṁ_circ (kg/s)', (i) => i.circulatingWaterFlow, (i, v) => { i.circulatingWaterFlow = v }, INPUT_LIMITS.circulatingWaterFlow),
+  numberRow('Inlet drift rate D_in (%)', (i) => i.inletDriftRate, (i, v) => { i.inletDriftRate = v }, INPUT_LIMITS.inletDriftRate),
+  numberRow('Mean diameter E (µm)', (i) => i.dropletMean, (i, v) => { i.dropletMean = v }, INPUT_LIMITS.dropletMean),
+  numberRow('σ of ln d', (i) => i.dropletSigma, (i, v) => { i.dropletSigma = v }, INPUT_LIMITS.dropletSigma),
+  numberRow('Largest droplet d_max (µm)', (i) => i.dropletDMax, (i, v) => { i.dropletDMax = v }, INPUT_LIMITS.dropletDMax),
   {
     label: ELIMINATOR_LABEL,
     customOnly: false,
     text: (i) => i.eliminatorId,
     apply: (i, text) => {
       const id = text.trim() as SelectionId
-      if (!SELECTIONS.includes(id)) return false
+      if (!SELECTIONS.includes(id)) return 'Not a valid value'
       i.eliminatorId = id
-      return true
+      return null
     },
   },
-  numberRow('Custom Δp (Pa)', (i) => i.customPerformance.pressureDropPa, (i, v) => { i.customPerformance.pressureDropPa = v }, true),
+  numberRow('Custom Δp (Pa)', (i) => i.customPerformance.pressureDropPa, (i, v) => { i.customPerformance.pressureDropPa = v }, INPUT_LIMITS.customPressureDrop, true),
   ...CUSTOM_SIZES_UM.map((d, k) =>
     numberRow(
       `Custom ε at ${d} µm (%)`,
       (i) => i.customPerformance.efficiencyPct[k],
       (i, v) => { i.customPerformance.efficiencyPct[k] = v },
+      INPUT_LIMITS.customEfficiency,
       true,
     ),
   ),
-  numberRow('Cooling below dew point ΔT_dew (°C)', (i) => i.coolingBelowDewPoint, (i, v) => { i.coolingBelowDewPoint = v }),
-  numberRow('Cycles of concentration CoC', (i) => i.cyclesOfConcentration, (i, v) => { i.cyclesOfConcentration = v }),
+  numberRow('Cooling below dew point ΔT_dew (°C)', (i) => i.coolingBelowDewPoint, (i, v) => { i.coolingBelowDewPoint = v }, INPUT_LIMITS.coolingBelowDewPoint),
+  numberRow('Cycles of concentration CoC', (i) => i.cyclesOfConcentration, (i, v) => { i.cyclesOfConcentration = v }, INPUT_LIMITS.cyclesOfConcentration),
 ]
 
 /** Fixed decimals, no thousands separator; empty when not finite. */
@@ -205,8 +211,9 @@ export function parseScenarioCsv(text: string): { inputs: TowerInputs; notes: st
     const raw = values.get(labelKey(row.label))
     if (raw === undefined) {
       notes.push(`Not in the file, default used: ${row.label}`)
-    } else if (!row.apply(inputs, raw)) {
-      notes.push(`Not a valid value, default used: ${row.label}`)
+    } else {
+      const reason = row.apply(inputs, raw)
+      if (reason) notes.push(`${reason}, default used: ${row.label}`)
     }
   }
   return { inputs, notes }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
+import { INPUT_LIMITS } from '../src/lib/input-limits.ts'
 import { DEFAULT_INPUTS, solveTower } from '../src/lib/model.ts'
 import { labelKey, parseScenarioCsv, scenarioToCsv } from '../src/lib/scenarios.ts'
 
@@ -145,4 +146,46 @@ test('a semicolon file with decimal commas loads', () => {
   assert.equal(parsed.inputs.inletDriftRate, 0.2)
   assert.equal(parsed.inputs.flowArea, 46.55)
   assert.deepEqual(parsed.inputs, DEFAULT_INPUTS)
+})
+
+test('a value outside the field range keeps the default and gives a note', () => {
+  const custom = scenarioToCsv(solveTower(customInputs))
+  const cases = [
+    [baseCsv, 'Plume temperature T₄ (°C),40', '120', (i) => i.plumeTemperature],
+    [baseCsv, 'Relative humidity RH₄ (%),95', '150', (i) => i.plumeRh],
+    [baseCsv, 'Pressure P (Pa),101300', '101.3', (i) => i.pressure],
+    [baseCsv, 'Flow area A (m²),46.55', '-1', (i) => i.flowArea],
+    [baseCsv, 'Velocity u₄ (m/s),3', '0', (i) => i.plumeVelocity],
+    [baseCsv, 'Cycles of concentration CoC,6', '1', (i) => i.cyclesOfConcentration],
+    [custom, 'Custom ε at 300 µm (%),100', '101', (i) => i.customPerformance.efficiencyPct[9]],
+  ]
+  for (const [csv, row, bad, read] of cases) {
+    const label = row.slice(0, row.lastIndexOf(','))
+    assert.ok(csv.includes(row), row)
+    const parsed = parseScenarioCsv(csv.replace(row, `${label},${bad}`))
+    const fallback = label.startsWith('Custom') ? DEFAULT_INPUTS.customPerformance.efficiencyPct[9] : read(DEFAULT_INPUTS)
+    assert.equal(read(parsed.inputs), fallback, label)
+    assert.equal(parsed.notes.length, 1)
+    assert.ok(parsed.notes[0].startsWith(`Value ${bad} is not from `), parsed.notes[0])
+    assert.ok(parsed.notes[0].endsWith(`default used: ${label}`), parsed.notes[0])
+  }
+})
+
+test('values at the ends of the ranges load', () => {
+  for (const end of ['min', 'max']) {
+    const at = (key) => INPUT_LIMITS[key][end]
+    const inputs = {
+      eliminatorId: 'custom',
+      customPerformance: {
+        pressureDropPa: at('customPressureDrop'),
+        efficiencyPct: Array(10).fill(at('customEfficiency')),
+      },
+    }
+    for (const key of Object.keys(DEFAULT_INPUTS)) {
+      if (!(key in inputs)) inputs[key] = at(key)
+    }
+    const parsed = parseScenarioCsv(scenarioToCsv(solveTower(inputs)))
+    assert.deepEqual(parsed.notes, [])
+    assert.deepEqual(parsed.inputs, inputs)
+  }
 })
