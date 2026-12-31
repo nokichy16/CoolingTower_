@@ -22,6 +22,22 @@ Then open the local URL printed by Vite.
 npm run build
 ```
 
+## Where to start
+
+To work on the app, you need these:
+
+| Open | What it holds |
+|---|---|
+| [`src/lib/`](src/lib) | The calculations |
+| [`src/components/`](src/components) | The screen: inputs, graphs and tables |
+| [`docs/CODE_MAP.md`](docs/CODE_MAP.md) | What each file does, and the physics step by step |
+| [`docs/flowchart/`](docs/flowchart/README.md) | Flowcharts of each calculation |
+
+The other files are setup. `package.json`, `package-lock.json`, `tsconfig.json`
+and `index.html` stay in the top folder because npm, TypeScript and Vite look
+for them there. The Vite settings are in `config/`. `.github/` runs the tests
+and publishes the website.
+
 ## What the user sets
 
 The plume leaving the fill is prescribed directly:
