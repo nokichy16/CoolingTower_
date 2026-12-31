@@ -264,3 +264,22 @@ test('a custom Δp and ε do not depend on the velocity', () => {
   assert.ok(Number.isFinite(r.droplets.massEscaping))
   assert.ok(Number.isNaN(r.droplets.fanAirPower))
 })
+
+test('superficial velocity is phase volume flow over the whole area', () => {
+  const r = solveTower(DEFAULT_INPUTS)
+  const { airIn, airOut, waterIn, waterOut } = r.droplets.superficial
+  closeTo(airIn, 3)
+  closeTo(airOut, 3)
+  // 150 kg/s x 0.2 % = 0.3 kg/s; 0.3 / (997 x 46.55) = 6.464e-6 m/s
+  closeTo(waterIn * 1e6, 0.3e6 / (997 * 46.55))
+  closeTo(waterOut / waterIn, r.droplets.massEscaping)
+})
+
+test('superficial velocity is NaN when it uses an invalid input', () => {
+  const noVelocity = solveTower({ ...DEFAULT_INPUTS, plumeVelocity: 0 }).droplets.superficial
+  assert.ok(Number.isNaN(noVelocity.airIn) && Number.isNaN(noVelocity.airOut))
+  assert.ok(Number.isNaN(noVelocity.waterOut))
+  assert.ok(Number.isFinite(noVelocity.waterIn))
+  const noArea = solveTower({ ...DEFAULT_INPUTS, flowArea: 0 }).droplets.superficial
+  for (const v of Object.values(noArea)) assert.ok(Number.isNaN(v))
+})

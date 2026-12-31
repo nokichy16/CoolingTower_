@@ -23,6 +23,9 @@ export interface EliminatorSpec {
   measuredPressureCoefficient: number
 }
 
+/** Liquid water density used by the model, kg/m³. */
+export const WATER_DENSITY = 997
+
 export const RUIZ_LIMITS = {
   reynoldsMin: 2_000,
   reynoldsMax: 15_000,
@@ -229,7 +232,7 @@ export function stokesNumber(
 ): number {
   const dropletDiameter = dropletDiameterUm * 1e-6
   return (
-    (997 * velocity * dropletDiameter ** 2) /
+    (WATER_DENSITY * velocity * dropletDiameter ** 2) /
     (18 * dynamicViscosity * spec.characteristicLength)
   )
 }

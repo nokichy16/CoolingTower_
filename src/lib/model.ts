@@ -36,6 +36,7 @@ import {
   airDynamicViscosity,
   resolveSpec,
   type RuizEliminatorResult,
+  WATER_DENSITY,
 } from './eliminators.ts'
 import {
   RUIZ_2013_RUN1_FIT,
@@ -126,6 +127,16 @@ export interface TowerResults {
     driftInlet: number // kg/s liquid drift entering the eliminator
     driftEscaping: number // kg/s
     driftCaptured: number // kg/s
+    /**
+     * Superficial velocity j = Q / A: one phase's volume flow over the whole
+     * flow area A, at the eliminator inlet and outlet. m/s.
+     */
+    superficial: {
+      airIn: number
+      airOut: number
+      waterIn: number
+      waterOut: number
+    }
   }
   recovery: {
     t: number // °C recovery outlet / coil target
@@ -235,6 +246,10 @@ export function solveTower(inputs: TowerInputs): TowerResults {
   const driftInlet =
     Math.max(0, inputs.circulatingWaterFlow) *
     (Math.max(0, inputs.inletDriftRate) / 100)
+  // Superficial velocities j = Q / A. The air state and A do not change across
+  // the eliminator in this model, so j_g is the same at inlet and outlet.
+  const superficialAir = vDot / area
+  const superficialWater = (massFlow: number) => massFlow / (WATER_DENSITY * area)
   const collectionRangeIssues = eliminator.collectionRangeIssues
   // A custom Δp is set directly, so it does not depend on the velocity.
   const pressureDrop = isCustom
@@ -368,6 +383,12 @@ export function solveTower(inputs: TowerInputs): TowerResults {
       driftInlet,
       driftEscaping: driftInlet * massEscaping,
       driftCaptured: driftInlet * massCaptured,
+      superficial: {
+        airIn: superficialAir,
+        airOut: superficialAir,
+        waterIn: superficialWater(driftInlet),
+        waterOut: superficialWater(driftInlet * massEscaping),
+      },
     },
     recovery: {
       t: t5,

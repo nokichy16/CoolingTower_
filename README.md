@@ -46,7 +46,7 @@ The plume leaving the fill is prescribed directly:
 - exhaust relative humidity `RH₄`
 - atmospheric pressure `P`
 - full-face flow area `A`
-- air velocity after the fill `u₄`
+- superficial air velocity after the fill `u₄` (`j_g = V̇/A`)
 
 The app does not force the plume to saturation. It calculates humidity ratio,
 enthalpy, moist-air density and dew point from the selected state. Flow area and
