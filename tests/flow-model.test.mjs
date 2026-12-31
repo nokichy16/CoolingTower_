@@ -231,3 +231,13 @@ test('the sweep loss coefficient equals the full Ruiz evaluation', async () => {
     }
   }
 })
+
+test('superficial velocity is phase volume flow over the whole area', () => {
+  const r = solveTower(DEFAULT_INPUTS)
+  const { airIn, airOut, waterIn, waterOut } = r.droplets.superficial
+  closeTo(airIn, 3)
+  closeTo(airOut, 3)
+  // 150 kg/s x 0.2 % = 0.3 kg/s; 0.3 / (997 x 46.55) = 6.464e-6 m/s
+  closeTo(waterIn * 1e6, 0.3e6 / (997 * 46.55))
+  closeTo(waterOut / waterIn, r.droplets.massEscaping)
+})

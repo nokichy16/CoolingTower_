@@ -6,6 +6,7 @@ import Field from './Field'
 import { INPUT_LIMITS } from '../lib/input-limits'
 import CustomPerformanceEditor from './CustomPerformanceEditor'
 import EliminatorPicker from './EliminatorPicker'
+import SuperficialVelocity from './SuperficialVelocity'
 import FanTable from './FanTable'
 
 // The graphs pull in the charting library, so they load only when a stage
@@ -134,7 +135,7 @@ export default function StagePanel({
               onChange={set('flowArea')}
             />
             <Field
-              label="Air velocity after fill"
+              label="Superficial air velocity"
               sym="u₄"
               unit="m/s"
               value={inputs.plumeVelocity}
@@ -184,6 +185,7 @@ export default function StagePanel({
                   onChange={(next) => onChange({ customPerformance: next })}
                 />
               </EliminatorPicker>
+              <SuperficialVelocity droplets={r.droplets} />
             </div>
           </>
         )}
