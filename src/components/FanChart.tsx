@@ -58,11 +58,12 @@ function FanChart({
   const shown = view === 'all' ? IDS : [view]
   const dotId = view === 'all' ? selected : view
   // Axis covers 0.5–6 m/s, extended to include the current velocity.
-  const uMin = velocity > 0 ? Math.min(U_MIN, velocity) : U_MIN
   const rawMax = Math.max(6, velocity * 1.15)
   const tickStep = rawMax <= 6 ? 1 : rawMax <= 15 ? 2 : rawMax <= 40 ? 5 : 10
   const uMax = Math.ceil(rawMax / tickStep) * tickStep
   const xTicks = Array.from({ length: uMax / tickStep }, (_, i) => (i + 1) * tickStep)
+  // Start lower when the current velocity is below U_MIN, so its dot shows.
+  const uMin = velocity > 0 ? Math.min(U_MIN, velocity) : U_MIN
 
   const { data, dotPower } = useMemo(() => {
     const mu = airDynamicViscosity(t)
