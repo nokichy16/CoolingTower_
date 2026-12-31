@@ -357,6 +357,32 @@ asking the user to specify cycles independently.
 `src/lib/drift-source.ts` and `docs/build_webapp_documentation.py` existed only
 in the historical uncommitted experiment.
 
+## Rules for changes
+
+### Model
+
+- The calculation boundary stays at the prescribed plume state leaving the
+  fill. A broader tower model needs explicit approval.
+- The Ruiz 25 um lower limit is a limit of the evidence and measurement. It is
+  not a physical minimum droplet size.
+- Physical parameters stay configurable. Consequential assumptions are not
+  hidden inside presentation components.
+
+### Interface
+
+- Fonts are IBM Plex Sans (text) and IBM Plex Mono (numbers), bundled through
+  `@fontsource` in `src/main.tsx`. Use a low-contrast sans only; a serif was
+  tried and rejected.
+- Formulas and output symbols use KaTeX (`Formula.tsx`, `MathLabel.tsx`, TeX in
+  `src/lib/formula-tex.ts`).
+- Text is at least 13 px in the interface and 14 px in tables.
+- Desktop: the tower drawing and stage outputs are on the left (sticky) and one
+  stage is on the right. Each stage should fit one screen.
+- Phone: one stage at a time.
+- No text overlaps or scrolls sideways at 375 x 812, 1280 x 800 or 1440 x 900.
+- Colour is used only where it carries meaning (stage colours, data series).
+- `mu` is air viscosity. The droplet log mean is `mu_ln`.
+
 ## Important limitations and factual boundaries
 
 - No fill heat and mass-transfer model.
