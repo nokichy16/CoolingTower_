@@ -1416,3 +1416,5 @@ html, body, .app { background: var(--bg); }
 /* legend entries stay whole; line keys sit at mid-height of the text */
 .chart-legend-row span { white-space: nowrap; }
 .stage-panel .chart-legend-row i.is-line, .stage-panel .chart-legend-row i.is-dash { width: 16px; height: 0; vertical-align: 4px; }
+
+.stage-table .superficial-table { margin-top: 10px; }
