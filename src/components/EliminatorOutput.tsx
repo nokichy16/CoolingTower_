@@ -64,6 +64,9 @@ function EliminatorOutput({
   const capturedBelow = !lastRow || lastRow.captured <= lastRow.escaping
   const show = (v: number) => `${sig(v, 3)} kg/s`
 
+  // NaN: the velocity is invalid, so only the inlet line has values
+  const valid = !Number.isNaN(droplets.massEscaping)
+
   return (
     <section className="eliminator-output" aria-labelledby="eliminator-output-title">
       <h3 className="input-group-title" id="eliminator-output-title">
@@ -98,13 +101,14 @@ function EliminatorOutput({
           />
           <Line dataKey="inlet" type="monotone" stroke={INK} strokeWidth={1.8} dot={false} isAnimationActive={false}
             label={endLabel('Inlet', INK, data.length)} />
-          <Line dataKey="captured" type="monotone" stroke={OKABE.orange} strokeWidth={1.8} strokeDasharray="6 4" dot={false} isAnimationActive={false}
-            label={endLabel('Captured', OKABE.orange, data.length, capturedBelow ? 7 : -7)} />
-          <Line dataKey="escaping" type="monotone" stroke={OKABE.blue} strokeWidth={1.8} dot={false} isAnimationActive={false}
-            label={endLabel('Escaping', OKABE.blue, data.length, capturedBelow ? -7 : 7)} />
+          {valid && <Line dataKey="captured" type="monotone" stroke={OKABE.orange} strokeWidth={1.8} strokeDasharray="6 4" dot={false} isAnimationActive={false}
+            label={endLabel('Captured', OKABE.orange, data.length, capturedBelow ? 7 : -7)} />}
+          {valid && <Line dataKey="escaping" type="monotone" stroke={OKABE.blue} strokeWidth={1.8} dot={false} isAnimationActive={false}
+            label={endLabel('Escaping', OKABE.blue, data.length, capturedBelow ? -7 : 7)} />}
         </ComposedChart>
       </ResponsiveContainer>
       </div>
+      {!valid && <p className="card-note">Captured and escaping: invalid.</p>}
     </section>
   )
 }

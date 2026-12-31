@@ -14,6 +14,7 @@ import {
   type TowerResults,
 } from './model.ts'
 import { INPUT_LIMITS, type Limit } from './input-limits.ts'
+import { INVALID } from './format.ts'
 
 const BOM = '﻿'
 const HEADER = ['Quantity', 'Value'] as const
@@ -90,16 +91,19 @@ const INPUT_ROWS: InputRow[] = [
   numberRow('Cycles of concentration CoC', (i) => i.cyclesOfConcentration, (i, v) => { i.cyclesOfConcentration = v }, INPUT_LIMITS.cyclesOfConcentration),
 ]
 
-/** Fixed decimals, no thousands separator; empty when not finite. */
-const fixed = (v: number, k: number) => (Number.isFinite(v) ? v.toFixed(k) : '')
-/** Significant figures; empty when not finite. */
-const sigFig = (v: number, k = 4) => (Number.isFinite(v) ? String(Number(v.toPrecision(k))) : '')
+/** A result with no number: "invalid" for NaN (invalid input), else empty. */
+const noNumber = (v: number) => (Number.isNaN(v) ? INVALID : '')
+/** Fixed decimals, no thousands separator. */
+const fixed = (v: number, k: number) => (Number.isFinite(v) ? v.toFixed(k) : noNumber(v))
+/** Significant figures. */
+const sigFig = (v: number, k = 4) =>
+  Number.isFinite(v) ? String(Number(v.toPrecision(k))) : noNumber(v)
 
 const RESULT_ROWS: Array<[label: string, text: (r: TowerResults) => string]> = [
   ['Saturation pressure (Pa)', (r) => fixed(r.plume.pSat, 0)],
   ['Vapour pressure (Pa)', (r) => fixed(r.plume.pv, 0)],
   ['Humidity ratio ω₄ (kg/kg da)', (r) => sigFig(r.plume.omega)],
-  ['Dew point (°C)', (r) => fixed(r.plume.dewPoint, 1)],
+  ['Dew point (°C)', (r) => (Number.isNaN(r.plume.dewPoint) ? '' : fixed(r.plume.dewPoint, 1))],
   ['Enthalpy h₄ (kJ/kg da)', (r) => fixed(r.plume.h, 1)],
   ['Density ρ (kg/m³)', (r) => fixed(r.plume.rho, 3)],
   ['Volume flow V̇ (m³/s)', (r) => fixed(r.plume.vDot, 1)],
@@ -107,7 +111,7 @@ const RESULT_ROWS: Array<[label: string, text: (r: TowerResults) => string]> = [
   ['Drift entering (kg/s)', (r) => sigFig(r.droplets.driftInlet, 3)],
   ['Median d_med (µm)', (r) => fixed(distributionParams(r.inputs).dMedUm, 1)],
   ['Smallest d_min, 1 % point (µm)', (r) => fixed(distributionParams(r.inputs).dMinUm, 1)],
-  ['Reynolds number', (r) => fixed(r.eliminator.reynolds, 0)],
+  ['Reynolds number', (r) => (r.inputs.eliminatorId === 'custom' ? '' : fixed(r.eliminator.reynolds, 0))],
   ['Loss coefficient Kp', (r) => fixed(r.eliminator.pressureCoefficient, 2)],
   ['Pressure drop Δp (Pa)', (r) => fixed(r.droplets.pressureDrop, 1)],
   ['Mass escaping (%)', (r) => fixed(100 * r.droplets.massEscaping, 1)],
