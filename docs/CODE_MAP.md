@@ -344,7 +344,7 @@ finite while `Δω` → 0, so `e` grows without limit: 3,774 kJ/kg at
 `ΔT_dew` = 0.5 °C. `Q` itself is correct as an air-side duty, and the
 psychrometric chart draws the matching two-leg path. The issue is that `e` is
 presented as the energy per kilogram of water recovered, which it is not.
-`CLAUDE.md` already lists "Fix the duty equation" as an idea not started.
+"Fix the duty equation" is an idea not started.
 
 ### 4. The symbol `L` means two different things in the displayed formulas
 
@@ -423,8 +423,8 @@ should be replaced above 60 °C.
 `stokesNumber` uses `ρ_w = 997` kg/m³ (`eliminators.ts:232`), the value at
 about 25 °C. At the default plume temperature of 40 °C water is 992 kg/m³, a
 0.5 % difference in St; at 60 °C it is 983 kg/m³. The effect on ε is small,
-but `AGENTS.md` asks that physical parameters stay configurable and that
-consequential assumptions not be hidden. The displayed formula calls it `ρ_w`,
+but physical parameters should stay configurable and consequential
+assumptions should not be hidden. The displayed formula calls it `ρ_w`,
 which implies it follows the state; it does not.
 
 ### 10. Stored geometry that no correlation uses, duplicated as hardcoded text
@@ -456,7 +456,7 @@ value, but they can drift. The same applies to the custom ε size list, which
 With Custom selected, the calculated-values table shows "Set pressure drop Δp"
 as an input row and "Pressure drop Δp" as a result row with the same number,
 plus a "Type" row whose value is the word "custom" and whose formula slot
-holds "Δp and ε set directly". `CLAUDE.md` already lists removing these.
+holds "Δp and ε set directly". Removing these is an idea not started.
 
 ### 13. Dead and test-only code
 

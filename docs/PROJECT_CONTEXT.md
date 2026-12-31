@@ -5,7 +5,7 @@ Last updated: 2026-11-18
 ## Why this file exists
 
 This is the durable handoff for continuing the project on another computer or
-in a new Codex task. Read it with `README.md` and `AGENTS.md` before changing
+for a new contributor. Read it with `README.md` before changing
 the engineering model, documentation, interface, or deployment.
 
 The current source implements the approved coordinated area-and-velocity flow
@@ -417,9 +417,8 @@ water.
 
 ## Windows handoff
 
-Clone the repository on Windows and open the cloned folder in Claude Code (or
-Codex). Claude Code reads `CLAUDE.md`, which imports `AGENTS.md`; Codex reads
-`AGENTS.md` directly. This file provides the durable project history.
+Clone the repository on Windows and open the cloned folder. This file provides
+the durable project history.
 
 Do not rely on local chat memory as the only project record. Update this file
 when a model direction is approved, a major feature is completed, or the live
