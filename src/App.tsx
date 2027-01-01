@@ -1,4 +1,4 @@
-import { useCallback, useDeferredValue, useMemo, useState } from 'react'
+import { memo, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import {
   compareEliminators,
   DEFAULT_INPUTS,
@@ -20,6 +20,11 @@ import ScenarioFile from './components/ScenarioFile'
 
 /** Stable empty result for the stages that show no comparison. */
 const NO_COMPARISON: EliminatorComparisonRow[] = []
+
+// The deferred update for the graphs renders App a second time with the same
+// numbers; these two panels skip that render.
+const OutputList = memo(StageList)
+const ValuesTable = memo(StageResults)
 
 /** The stage where each warning is caused and can be fixed. */
 const ISSUE_STAGE: Record<SolveIssue['code'], StageId> = {
@@ -46,13 +51,15 @@ export default function App() {
   // seven solves are not needed while the custom bars are dragged. The gate
   // reads the live eliminator, not the deferred one, so the table is never
   // empty for a frame after Custom is switched off. Which eliminator is
-  // selected does not change the rows: compareEliminators sets its own.
+  // selected does not change the rows (compareEliminators sets its own), so
+  // every input except eliminatorId is a dependency.
   const showsComparison =
     selectedStage === 'fan' ||
     (selectedStage === 'droplets' && inputs.eliminatorId !== 'custom')
+  const { eliminatorId: _selected, ...comparedInputs } = graphInputs
   const comparison = useMemo(
     () => (showsComparison ? compareEliminators(graphInputs, SELECTIONS) : NO_COMPARISON),
-    [graphInputs, showsComparison],
+    [showsComparison, ...Object.values(comparedInputs)],
   )
 
   const patch = useCallback(
@@ -117,7 +124,7 @@ export default function App() {
         <div className="tower-explorer">
           <TowerGraphic r={results} selected={selectedStage} onSelect={goTo} />
         </div>
-        <StageList r={results} selected={selectedStage} warnings={warningCounts} />
+        <OutputList r={results} selected={selectedStage} warnings={warningCounts} />
       </aside>
 
       <div className="content">
@@ -140,7 +147,7 @@ export default function App() {
           ))}
         </div>
         <main className="main">
-          <StageResults r={results} selected={selectedStage} onSelect={goTo} />
+          <ValuesTable r={results} selected={selectedStage} onSelect={goTo} />
         </main>
       </div>
     </div>
