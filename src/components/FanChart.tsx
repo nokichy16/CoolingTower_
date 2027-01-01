@@ -65,7 +65,7 @@ function FanChart({
   // Start lower when the current velocity is below U_MIN, so its dot shows.
   const uMin = velocity > 0 ? Math.min(U_MIN, velocity) : U_MIN
 
-  const { data, dotPower } = useMemo(() => {
+  const { data, powerAt } = useMemo(() => {
     const mu = airDynamicViscosity(t)
     // Ideal air power P = A·u·Δp; the custom option keeps its set Δp at every u.
     const powerAt = (id: SelectionId, u: number) => {
@@ -81,8 +81,10 @@ function FanChart({
       for (const id of IDS) row[id] = powerAt(id, u)
       return row
     })
-    return { data: rows, dotPower: powerAt(dotId, velocity) }
-  }, [rho, t, flowArea, velocity, customDp, uMin, uMax, dotId])
+    return { data: rows, powerAt }
+  }, [rho, t, flowArea, customDp, uMin, uMax])
+  // Outside the memo: selecting an eliminator moves the dot, not the curves.
+  const dotPower = powerAt(dotId, velocity)
 
   // End labels: spread names that would overlap (at least 14 px apart; the scale here is set low so short plots are safe).
   const labelShift = useMemo(() => {
