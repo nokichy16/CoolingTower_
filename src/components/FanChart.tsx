@@ -62,6 +62,8 @@ function FanChart({
   const tickStep = rawMax <= 6 ? 1 : rawMax <= 15 ? 2 : rawMax <= 40 ? 5 : 10
   const uMax = Math.ceil(rawMax / tickStep) * tickStep
   const xTicks = Array.from({ length: uMax / tickStep }, (_, i) => (i + 1) * tickStep)
+  // Start lower when the current velocity is below U_MIN, so its dot shows.
+  const uMin = velocity > 0 ? Math.min(U_MIN, velocity) : U_MIN
 
   const { data, dotPower } = useMemo(() => {
     const mu = airDynamicViscosity(t)
@@ -74,13 +76,13 @@ function FanChart({
       return (flowArea * u * dp) / 1000
     }
     const rows = Array.from({ length: STEPS + 1 }, (_, i) => {
-      const u = U_MIN + (i * (uMax - U_MIN)) / STEPS
+      const u = uMin + (i * (uMax - uMin)) / STEPS
       const row: Record<string, number> = { u: Number(u.toFixed(4)) }
       for (const id of IDS) row[id] = powerAt(id, u)
       return row
     })
     return { data: rows, dotPower: powerAt(dotId, velocity) }
-  }, [rho, t, flowArea, velocity, customDp, uMax, dotId])
+  }, [rho, t, flowArea, velocity, customDp, uMin, uMax, dotId])
 
   // End labels: spread names that would overlap (at least 14 px apart; the scale here is set low so short plots are safe).
   const labelShift = useMemo(() => {
@@ -109,7 +111,7 @@ function FanChart({
           <XAxis
             dataKey="u"
             type="number"
-            domain={[U_MIN, uMax]}
+            domain={[uMin, uMax]}
             ticks={xTicks}
             tick={RESEARCH_TICK}
             stroke={INK}
@@ -148,10 +150,10 @@ function FanChart({
               />
             )
           })}
-          {velocity >= U_MIN && (
+          {velocity >= uMin && (
             <ReferenceLine x={velocity} stroke="#4b525a" strokeDasharray="4 4" />
           )}
-          {velocity >= U_MIN && (
+          {velocity >= uMin && (
             <ReferenceDot
               x={velocity}
               y={dotPower}
