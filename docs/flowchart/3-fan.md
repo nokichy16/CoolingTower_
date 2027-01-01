@@ -2,7 +2,7 @@
 
 Up: [Flowchart overview](README.md)
 
-The app finds the ideal air power as the air volume flow times the eliminator pressure loss. The fan graph repeats this at face velocities from 0.5 m/s upward, for eliminators A to F and custom. A dot marks the current velocity. The table under the graph picks the eliminator and sets which lines show.
+The app finds the ideal air power as the air volume flow times the eliminator pressure loss. The fan graph repeats this at face velocities from 0.5 m/s (or from the current velocity, if it is lower) upward, for eliminators A to F and custom. A dot marks the current velocity. The table under the graph picks the eliminator and sets which lines show.
 
 `src/lib/model.ts · src/components/FanChart.tsx · FanTable.tsx`
 

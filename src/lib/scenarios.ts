@@ -14,7 +14,7 @@ import {
   type TowerResults,
 } from './model.ts'
 import { INPUT_LIMITS, type Limit } from './input-limits.ts'
-import { INVALID } from './format.ts'
+import { INVALID, roundsToZero, small } from './format.ts'
 
 const BOM = '﻿'
 const HEADER = ['Quantity', 'Value'] as const
@@ -93,8 +93,9 @@ const INPUT_ROWS: InputRow[] = [
 
 /** A result with no number: "invalid" for NaN (invalid input), else empty. */
 const noNumber = (v: number) => (Number.isNaN(v) ? INVALID : '')
-/** Fixed decimals, no thousands separator. */
-const fixed = (v: number, k: number) => (Number.isFinite(v) ? v.toFixed(k) : noNumber(v))
+/** Fixed decimals, no thousands separator; a small value keeps its digits. */
+const fixed = (v: number, k: number) =>
+  !Number.isFinite(v) ? noNumber(v) : roundsToZero(v, k) ? small(v) : v.toFixed(k)
 /** Significant figures. */
 const sigFig = (v: number, k = 4) =>
   Number.isFinite(v) ? String(Number(v.toPrecision(k))) : noNumber(v)
