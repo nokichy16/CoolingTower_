@@ -35,6 +35,10 @@ export const FORMULA_TEX: Record<string, string> = {
     'j_{l,\\mathrm{in}} = \\dfrac{\\dot m_{\\mathrm{in}}}{\\rho_w\\,A}',
   'j_l,out = ṁ_esc / (ρ_w·A)':
     'j_{l,\\mathrm{out}} = \\dfrac{\\dot m_{\\mathrm{esc}}}{\\rho_w\\,A}',
+  'x_in = ρV̇ / (ρV̇ + ṁ_drift,in)':
+    'x_{\\mathrm{in}} = \\dfrac{\\rho\\,\\dot V}{\\rho\\,\\dot V + \\dot m_{\\mathrm{in}}}',
+  'x_out = ρV̇ / (ρV̇ + ṁ_esc)':
+    'x_{\\mathrm{out}} = \\dfrac{\\rho\\,\\dot V}{\\rho\\,\\dot V + \\dot m_{\\mathrm{esc}}}',
   'P = V̇·Δp': 'P = \\dot V\\,\\Delta p',
   'T₅ = T_dew − ΔT_dew  (saturated)': 'T_5 = T_{\\mathrm{dew}} - \\Delta T_{\\mathrm{dew}}',
   'ω₅ = ω_sat(T₅)': '\\omega_5 = \\omega_{\\mathrm{sat}}(T_5)',

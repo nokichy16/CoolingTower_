@@ -241,3 +241,12 @@ test('superficial velocity is phase volume flow over the whole area', () => {
   closeTo(waterIn * 1e6, 0.3e6 / (997 * 46.55))
   closeTo(waterOut / waterIn, r.droplets.massEscaping)
 })
+
+test('flow quality is gas mass flow over total mass flow', () => {
+  const r = solveTower(DEFAULT_INPUTS)
+  const gas = r.plume.rho * r.plume.vDot
+  closeTo(r.droplets.quality.in, gas / (gas + 0.3))
+  closeTo(r.droplets.quality.out, gas / (gas + r.droplets.driftEscaping))
+  const wet = solveTower({ ...DEFAULT_INPUTS, circulatingWaterFlow: 2000, inletDriftRate: 5 })
+  closeTo(wet.droplets.quality.in, gas / (gas + 100))
+})

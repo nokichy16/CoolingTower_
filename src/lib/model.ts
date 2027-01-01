@@ -137,6 +137,11 @@ export interface TowerResults {
       waterIn: number
       waterOut: number
     }
+    /**
+     * Flow quality x = ṁ_G / (ṁ_G + ṁ_L): moist-air mass flow over total mass
+     * flow, at the eliminator inlet and outlet. Liquid is drift water only.
+     */
+    quality: { in: number; out: number }
   }
   recovery: {
     t: number // °C recovery outlet / coil target
@@ -246,6 +251,10 @@ export function solveTower(inputs: TowerInputs): TowerResults {
   const superficialAir = flowAreaValid ? vDot / inputs.flowArea : 0
   const superficialWater = (massFlow: number) =>
     flowAreaValid ? massFlow / (WATER_DENSITY * inputs.flowArea) : 0
+  // Flow quality x = ṁ_G / (ṁ_G + ṁ_L). The gas is moist air (vapour included).
+  const gasMassFlow = rho4 * vDot
+  const quality = (liquid: number) =>
+    gasMassFlow > 0 ? gasMassFlow / (gasMassFlow + liquid) : 0
   const collectionRangeIssues = eliminator.collectionRangeIssues
   const pressureDrop = !velocityValid
     ? 0
@@ -385,6 +394,10 @@ export function solveTower(inputs: TowerInputs): TowerResults {
         airOut: superficialAir,
         waterIn: superficialWater(driftInlet),
         waterOut: superficialWater(driftInlet * massEscaping),
+      },
+      quality: {
+        in: quality(driftInlet),
+        out: quality(driftInlet * massEscaping),
       },
     },
     recovery: {
