@@ -1,5 +1,5 @@
 import { distributionParams, type TowerResults } from '../lib/model'
-import { describeSpec, RUIZ_LIMITS, selectionName } from '../lib/eliminators'
+import { CUSTOM_SIZES_UM, describeSpec, RUIZ_LIMITS, selectionName } from '../lib/eliminators'
 import type { StageId, StagePath } from '../lib/stages'
 import { fmt, sig, INVALID } from '../lib/format'
 import { lazy, Suspense } from 'react'
@@ -15,6 +15,8 @@ interface Row {
   value: string
   unit: string
   kind?: 'input' | 'result'
+  /** [size, value] pairs, shown as a grid under the label in place of `value` */
+  pairs?: [string, string][]
 }
 
 interface StageBlock {
@@ -98,14 +100,17 @@ export default function StageResults({
       path: 'liquid',
       rows: [
         input('Eliminator', selectionName(r.eliminator.spec.id), ''),
-        { label: 'Type', formula: describeSpec(r.eliminator.spec), value: r.eliminator.spec.type, unit: '' },
         ...(r.eliminator.spec.id === 'custom'
           ? [input('Set pressure drop Δp', fmt(i.customPerformance.pressureDropPa, 1), 'Pa'),
-             input('Set ε at 5 / 10 / 20 / 30 / 50 / 75 / 100 / 150 / 200 / 300 µm', i.customPerformance.efficiencyPct.map((v) => fmt(v, 0)).join(' / '), '%')]
+             {
+               ...input('Set ε at each droplet size', '', ''),
+               pairs: CUSTOM_SIZES_UM.map((size, k): [string, string] => [`${size} µm`, `${fmt(i.customPerformance.efficiencyPct[k], 0)} %`]),
+             }]
           : []),
         ...(r.eliminator.spec.id === 'custom'
-          ? [{ label: 'Pressure drop Δp', formula: 'set directly (same at every velocity)', value: fmt(d.pressureDrop, 1), unit: 'Pa' }]
+          ? []
           : [
+          { label: 'Type', formula: describeSpec(r.eliminator.spec), value: r.eliminator.spec.type, unit: '' },
           { label: 'Air viscosity μ', formula: 'Sutherland: μ = 1.458e-6·T^1.5 / (T + 110.4)', value: sig(r.eliminator.dynamicViscosity, 4), unit: 'Pa·s' },
           { label: 'Reynolds number', formula: 'Re = ρuL / μ', value: fmt(r.eliminator.reynolds, 0), unit: '' },
           { label: 'Loss coefficient Kp', formula: 'Kp = f(Re, geometry)  (Ruiz 2019)', value: fmt(r.eliminator.pressureCoefficient, 2), unit: '' },
@@ -166,7 +171,7 @@ export default function StageResults({
   const rowsOf = (b: StageBlock) => (
     <ul className="stage-result-rows">
       {b.rows.map((row) => (
-        <li key={row.label} className={row.kind === 'input' ? 'is-input' : ''}>
+        <li key={row.label} className={[row.kind === 'input' && 'is-input', row.pairs && 'has-pairs'].filter(Boolean).join(' ')}>
           <span className="row-label">
             <span>
               <SymbolText text={row.label} />
@@ -178,10 +183,21 @@ export default function StageResults({
               </Suspense>
             )}
           </span>
-          <span className="row-value">
-            <strong>{row.value}</strong>
-            {row.unit && row.value !== INVALID && <small>{row.unit}</small>}
-          </span>
+          {row.pairs ? (
+            <dl className="row-pairs">
+              {row.pairs.map(([size, value]) => (
+                <div key={size}>
+                  <dt>{size}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <span className="row-value">
+              <strong>{row.value}</strong>
+              {row.unit && row.value !== INVALID && <small>{row.unit}</small>}
+            </span>
+          )}
         </li>
       ))}
     </ul>

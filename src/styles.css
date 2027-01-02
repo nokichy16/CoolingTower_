@@ -1317,7 +1317,13 @@ html, body, .app { background: var(--bg); }
 .recharts-cartesian-axis-tick-value { fill: #1e2328; }
 .recharts-label { font-size: 14px; fill: #1e2328; }
 
-/* long values (the custom ε list) wrap inside their own column instead of running over the label */
+/* custom ε(d): each size stays with its value, five pairs per line */
+.stage-result-rows li.has-pairs { flex-direction: column; align-items: stretch; gap: 6px; }
+.row-pairs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 4px; margin: 0; text-align: right; }
+.row-pairs dt { color: var(--text-faint); font: 13px var(--mono); white-space: nowrap; }
+.row-pairs dd { margin: 0; color: var(--text); font: 600 14px var(--mono); white-space: nowrap; }
+
+/* long values wrap inside their own column instead of running over the label */
 .row-value { white-space: normal; text-align: right; flex: 0 1 auto; }
 .row-value small { white-space: nowrap; }
 .row-label { flex: 1 1 auto; }
