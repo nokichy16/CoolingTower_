@@ -3,6 +3,7 @@ import { describeSpec, RUIZ_LIMITS, selectionName } from '../lib/eliminators'
 import type { StageId, StagePath } from '../lib/stages'
 import { fmt, sig, INVALID } from '../lib/format'
 import { lazy, Suspense } from 'react'
+import SymbolText from './SymbolText'
 
 // KaTeX is large, so the maths notation loads after the page; until then
 // each formula shows as plain text.
@@ -57,16 +58,16 @@ export default function StageResults({
       name: 'Inlet · Plume & airflow',
       path: 'air',
       rows: [
-        input('Plume temperature T₄', fmt(i.plumeTemperature, 1), '°C'),
-        input('Relative humidity RH₄', fmt(i.plumeRh, 0), '%'),
+        input('Plume temperature T_pl', fmt(i.plumeTemperature, 1), '°C'),
+        input('Relative humidity RH_pl', fmt(i.plumeRh, 0), '%'),
         input('Atmospheric pressure P', fmt(i.pressure / 1000, 1), 'kPa'),
         input('Flow area A', fmt(i.flowArea, 2), 'm²'),
-        input('Superficial air velocity u₄ = j_g', fmt(i.plumeVelocity, 3), 'm/s'),
+        input('Superficial air velocity u_pl = j_g', fmt(i.plumeVelocity, 3), 'm/s'),
         { label: 'Saturation pressure', formula: 'p_sat = 610.94·exp(17.625T / (T + 243.04))', value: fmt(r.plume.pSat, 0), unit: 'Pa' },
         { label: 'Vapour pressure', formula: 'p_v = RH·p_sat', value: fmt(r.plume.pv, 0), unit: 'Pa' },
-        { label: 'Humidity ratio ω₄', formula: 'ω = 0.622·p_v / (P − p_v)', value: sig(r.plume.omega, 4), unit: 'kg/kg da' },
+        { label: 'Humidity ratio ω_pl', formula: 'ω = 0.622·p_v / (P − p_v)', value: sig(r.plume.omega, 4), unit: 'kg/kg da' },
         { label: 'Dew point', formula: 'T_dew : p_sat(T_dew) = p_v', value: Number.isNaN(r.plume.dewPoint) ? '—' : fmt(r.plume.dewPoint, 1), unit: '°C' },
-        { label: 'Enthalpy h₄', formula: 'h = 1.006T + ω(2501 + 1.86T)', value: fmt(r.plume.h, 1), unit: 'kJ/kg da' },
+        { label: 'Enthalpy h_pl', formula: 'h = 1.006T + ω(2501 + 1.86T)', value: fmt(r.plume.h, 1), unit: 'kJ/kg da' },
         { label: 'Moist-air density ρ', formula: 'ρ = (1 + ω)P / (R_da·T(1 + 1.608ω))', value: fmt(r.plume.rho, 3), unit: 'kg/m³' },
         { label: 'Volumetric flow V̇', formula: 'V̇ = A·u', value: fmt(r.plume.vDot, 1), unit: 'm³/s' },
         { label: 'Dry-air mass flow ṁ_da', formula: 'ṁ_da = ρV̇ / (1 + ω)', value: fmt(r.plume.airMassFlow, 1), unit: 'kg/s' },
@@ -148,11 +149,11 @@ export default function StageResults({
       rows: [
         input('Cooling below dew point ΔT_dew', fmt(i.coolingBelowDewPoint, 1), '°C'),
         input('Cycles of concentration CoC', fmt(i.cyclesOfConcentration, 1), ''),
-        { label: 'Recovery outlet T₅', formula: 'T₅ = T_dew − ΔT_dew  (saturated)', value: fmt(r.recovery.t, 1), unit: '°C' },
-        { label: 'Outlet humidity ratio ω₅', formula: 'ω₅ = ω_sat(T₅)', value: sig(r.recovery.omega, 4), unit: 'kg/kg da' },
-        { label: 'Outlet enthalpy h₅', formula: 'h₅ = h_sat(T₅)', value: fmt(r.recovery.h, 1), unit: 'kJ/kg da' },
-        { label: 'Humidity condensed Δω', formula: 'Δω = ω₄ − ω₅', value: sig(r.recovery.dOmega, 4), unit: 'kg/kg da' },
-        { label: 'Enthalpy removed Δh', formula: 'Δh = h₄ − h₅', value: fmt(r.recovery.dH, 1), unit: 'kJ/kg da' },
+        { label: 'Recovery outlet T_rec', formula: 'T_rec = T_dew − ΔT_dew  (saturated)', value: fmt(r.recovery.t, 1), unit: '°C' },
+        { label: 'Outlet humidity ratio ω_rec', formula: 'ω_rec = ω_sat(T_rec)', value: sig(r.recovery.omega, 4), unit: 'kg/kg da' },
+        { label: 'Outlet enthalpy h_rec', formula: 'h_rec = h_sat(T_rec)', value: fmt(r.recovery.h, 1), unit: 'kJ/kg da' },
+        { label: 'Humidity condensed Δω', formula: 'Δω = ω_pl − ω_rec', value: sig(r.recovery.dOmega, 4), unit: 'kg/kg da' },
+        { label: 'Enthalpy removed Δh', formula: 'Δh = h_pl − h_rec', value: fmt(r.recovery.dH, 1), unit: 'kJ/kg da' },
         { label: 'Water recovered', formula: 'ṁ_cond = ṁ_da·Δω', value: fmt(r.recovery.mDotCond, 3), unit: 'kg/s' },
         { label: 'Cooling duty', formula: 'Q = ṁ_da·Δh', value: fmt(r.recovery.qDuty, 0), unit: 'kW' },
         { label: 'Energy per kilogram', formula: 'e = Δh / Δω', value: r.recovery.feasible ? fmt(r.recovery.e, 0) : '—', unit: 'kJ/kg' },
@@ -168,7 +169,7 @@ export default function StageResults({
         <li key={row.label} className={row.kind === 'input' ? 'is-input' : ''}>
           <span className="row-label">
             <span>
-              {row.label}
+              <SymbolText text={row.label} />
               {row.kind === 'input' && <em className="input-tag">input</em>}
             </span>
             {row.kind !== 'input' && (

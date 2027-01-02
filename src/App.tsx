@@ -75,7 +75,7 @@ export default function App() {
     dryAirMassFlowFromVelocity(results.plume.rho, inputs.flowArea, velocity, results.plume.omega)
   const setDryAirMassFlow = (dryAirMassFlow: number) =>
     patch({
-      // The mass-flow field rounds to 0.1 kg/s, so keep u₄ in its range.
+      // The mass-flow field rounds to 0.1 kg/s, so keep u_pl in its range.
       plumeVelocity: clampToLimit(
         velocityFromDryAirMassFlow(
           dryAirMassFlow,

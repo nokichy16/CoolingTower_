@@ -202,7 +202,7 @@ export function solveTower(
   inputs: TowerInputs,
   air = plumeAirState(inputs),
 ): TowerResults {
-  const { omega: omega4, h: h4, rho: rho4, dewPoint: tDew } = air
+  const { omega: omegaPl, h: hPl, rho: rhoPl, dewPoint: tDew } = air
   const flowAreaValid = Number.isFinite(inputs.flowArea) && inputs.flowArea > 0
   const velocityValid =
     Number.isFinite(inputs.plumeVelocity) && inputs.plumeVelocity > 0
@@ -211,7 +211,7 @@ export function solveTower(
   const faceVelocity = velocityValid ? inputs.plumeVelocity : Number.NaN
   const area = flowAreaValid ? inputs.flowArea : Number.NaN
   const vDot = area * faceVelocity
-  const airMassFlow = dryAirMassFlowFromVelocity(rho4, area, faceVelocity, omega4)
+  const airMassFlow = dryAirMassFlowFromVelocity(rhoPl, area, faceVelocity, omegaPl)
 
   const distribution = distributionParams(inputs)
   // Pressure loss depends only on Reynolds; the representative droplet size
@@ -230,7 +230,7 @@ export function solveTower(
         stokes: Number.NaN,
         // Equivalent loss coefficient of the chosen Δp at this velocity
         pressureCoefficient:
-          customDp / (0.5 * rho4 * faceVelocity ** 2),
+          customDp / (0.5 * rhoPl * faceVelocity ** 2),
         collectionEfficiency: customEfficiency(distribution.dMedUm, custom),
         pressureRangeIssues: [],
         collectionRangeIssues: [],
@@ -239,7 +239,7 @@ export function solveTower(
       }
     : evaluateRuizEliminator(
         eliminatorSpec,
-        rho4,
+        rhoPl,
         faceVelocity,
         inputs.plumeTemperature,
         distribution.dMedUm,
@@ -274,13 +274,13 @@ export function solveTower(
   const superficialWater = (massFlow: number) => massFlow / (WATER_DENSITY * area)
   // Flow quality x = ṁ_G / (ṁ_G + ṁ_L). The gas is moist air (vapour included).
   // An invalid velocity or area makes ṁ_G, and so x, NaN.
-  const gasMassFlow = rho4 * vDot
+  const gasMassFlow = rhoPl * vDot
   const quality = (liquid: number) => gasMassFlow / (gasMassFlow + liquid)
   const collectionRangeIssues = eliminator.collectionRangeIssues
   // A custom Δp is set directly, so it does not depend on the velocity.
   const pressureDrop = isCustom
     ? customDp
-    : eliminator.pressureCoefficient * 0.5 * rho4 * faceVelocity ** 2
+    : eliminator.pressureCoefficient * 0.5 * rhoPl * faceVelocity ** 2
   const equivalentArea = inputs.flowArea
   // Ideal air power P_air = V̇·Δp. Pressure is not fed back into the
   // psychrometrics because the eliminator loss is tiny relative to atmospheric
@@ -293,17 +293,17 @@ export function solveTower(
   // Air with no vapour (RH = 0) has no dew point: nothing can condense, so the
   // outlet is held at the plume temperature and Δω = Δh = 0.
   const hasDewPoint = Number.isFinite(tDew)
-  const requestedT5 = hasDewPoint
+  const requestedTRec = hasDewPoint
     ? tDew - inputs.coolingBelowDewPoint
     : inputs.plumeTemperature
-  const t5 = Math.max(0, requestedT5)
-  const omega5 = omegaSat(t5, inputs.pressure)
-  const h5 = hSat(t5, inputs.pressure)
+  const tRec = Math.max(0, requestedTRec)
+  const omegaRec = omegaSat(tRec, inputs.pressure)
+  const hRec = hSat(tRec, inputs.pressure)
   const dOmega =
     hasDewPoint && inputs.coolingBelowDewPoint > 0
-      ? Math.max(0, omega4 - omega5)
+      ? Math.max(0, omegaPl - omegaRec)
       : 0
-  const dH = hasDewPoint ? Math.max(0, h4 - h5) : 0
+  const dH = hasDewPoint ? Math.max(0, hPl - hRec) : 0
   const feasible = inputs.coolingBelowDewPoint > 0 && dOmega > 1e-9
   const e = feasible ? dH / dOmega : 0
   const mDotCond = airMassFlow * dOmega
@@ -360,7 +360,7 @@ export function solveTower(
       )}. The result remains visible but is outside the paper-supported range.`,
     })
   }
-  if (requestedT5 < 0) {
+  if (requestedTRec < 0) {
     issues.push({
       code: 'recovery-temperature-limited',
       severity: 'warning',
@@ -387,10 +387,10 @@ export function solveTower(
       t: inputs.plumeTemperature,
       rh: inputs.plumeRh,
       pSat: pSat(inputs.plumeTemperature),
-      pv: vapourPressure(omega4, inputs.pressure),
-      omega: omega4,
-      h: h4,
-      rho: rho4,
+      pv: vapourPressure(omegaPl, inputs.pressure),
+      omega: omegaPl,
+      h: hPl,
+      rho: rhoPl,
       dewPoint: tDew,
       vDot,
       flowArea: inputs.flowArea,
@@ -421,9 +421,9 @@ export function solveTower(
       },
     },
     recovery: {
-      t: t5,
-      omega: omega5,
-      h: h5,
+      t: tRec,
+      omega: omegaRec,
+      h: hRec,
       dOmega,
       dH,
       e,

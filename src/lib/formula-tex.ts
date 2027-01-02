@@ -40,11 +40,11 @@ export const FORMULA_TEX: Record<string, string> = {
   'x_out = ρV̇ / (ρV̇ + ṁ_esc)':
     'x_{\\mathrm{out}} = \\dfrac{\\rho\\,\\dot V}{\\rho\\,\\dot V + \\dot m_{\\mathrm{esc}}}',
   'P = V̇·Δp': 'P = \\dot V\\,\\Delta p',
-  'T₅ = T_dew − ΔT_dew  (saturated)': 'T_5 = T_{\\mathrm{dew}} - \\Delta T_{\\mathrm{dew}}',
-  'ω₅ = ω_sat(T₅)': '\\omega_5 = \\omega_{\\mathrm{sat}}(T_5)',
-  'h₅ = h_sat(T₅)': 'h_5 = h_{\\mathrm{sat}}(T_5)',
-  'Δω = ω₄ − ω₅': '\\Delta\\omega = \\omega_4 - \\omega_5',
-  'Δh = h₄ − h₅': '\\Delta h = h_4 - h_5',
+  'T_rec = T_dew − ΔT_dew  (saturated)': 'T_{\\mathrm{rec}} = T_{\\mathrm{dew}} - \\Delta T_{\\mathrm{dew}}',
+  'ω_rec = ω_sat(T_rec)': '\\omega_{\\mathrm{rec}} = \\omega_{\\mathrm{sat}}(T_{\\mathrm{rec}})',
+  'h_rec = h_sat(T_rec)': 'h_{\\mathrm{rec}} = h_{\\mathrm{sat}}(T_{\\mathrm{rec}})',
+  'Δω = ω_pl − ω_rec': '\\Delta\\omega = \\omega_{\\mathrm{pl}} - \\omega_{\\mathrm{rec}}',
+  'Δh = h_pl − h_rec': '\\Delta h = h_{\\mathrm{pl}} - h_{\\mathrm{rec}}',
   'ṁ_cond = ṁ_da·Δω': '\\dot m_{\\mathrm{cond}} = \\dot m_{\\mathrm{da}}\\,\\Delta\\omega',
   'Q = ṁ_da·Δh': 'Q = \\dot m_{\\mathrm{da}}\\,\\Delta h',
   'e = Δh / Δω': 'e = \\dfrac{\\Delta h}{\\Delta\\omega}',
@@ -55,5 +55,5 @@ export const FORMULA_TEX: Record<string, string> = {
 export const FORMULA_NOTE: Record<string, string> = {
   'Sutherland: μ = 1.458e-6·T^1.5 / (T + 110.4)': 'Sutherland',
   'Kp = f(Re, geometry)  (Ruiz 2019)': 'Ruiz 2019',
-  'T₅ = T_dew − ΔT_dew  (saturated)': 'saturated',
+  'T_rec = T_dew − ΔT_dew  (saturated)': 'saturated',
 }

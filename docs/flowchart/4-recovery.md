@@ -16,14 +16,14 @@ You set how far below the plume dew point the recovery outlet cools. The app tak
 |---|---|---|
 | Cooling below the dew point $\Delta T$ | °C | user |
 | Cycles of concentration $\mathrm{CoC}$ | - | user |
-| $\omega_4$, $h_4$, dew point $T_\mathrm{dew}$, $T_4$, $P$, dry-air mass flow $\dot m_\mathrm{da}$ | - | [1A · Plume state and flow basis](1a-plume-and-flow.md) |
+| $\omega_{\mathrm{pl}}$, $h_{\mathrm{pl}}$, dew point $T_\mathrm{dew}$, $T_{\mathrm{pl}}$, $P$, dry-air mass flow $\dot m_\mathrm{da}$ | - | [1A · Plume state and flow basis](1a-plume-and-flow.md) |
 | Saturated humidity ratio, saturated enthalpy | - | [Moist-air functions](moist-air.md) |
 
 ## Outputs
 
 | Value | Unit | Used by |
 |---|---|---|
-| Recovery results ($T_5$, $\omega_5$, $h_5$, $\Delta\omega$, $\Delta h$, $e$, $\dot m_\mathrm{cond}$, $Q$, feasible) | - | [Psychrometric chart](psychrometric-chart.md), screen |
+| Recovery results ($T_{\mathrm{rec}}$, $\omega_{\mathrm{rec}}$, $h_{\mathrm{rec}}$, $\Delta\omega$, $\Delta h$, $e$, $\dot m_\mathrm{cond}$, $Q$, feasible) | - | [Psychrometric chart](psychrometric-chart.md), screen |
 | Blowdown to evaporation ratio $B/E$ | - | screen |
 
 ## Notes

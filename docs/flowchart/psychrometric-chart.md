@@ -26,6 +26,6 @@ The app takes the plume state and the recovery outlet state from the results. It
 
 ## Notes
 
-- State 2 always has $\mathrm{RH} = 100\ \%$, because the model saturates the recovery outlet.
+- The recovery point always has $\mathrm{RH} = 100\ \%$, because the model saturates the recovery outlet.
 - The axis ranges come from fixed rounding rules applied to the two state temperatures and humidity ratios.
 - The app hides the path when the recovery is not feasible or the two temperatures are equal.

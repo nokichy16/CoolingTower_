@@ -15,7 +15,7 @@ The eliminator catches part of the droplets of each size. The app finds this cap
 | Value | Unit | From |
 |---|---|---|
 | Eliminator, circulating water flow $\dot m_\mathrm{circ}$, drift that enters | —, kg/s, % | user |
-| Air density $\rho_4$, temperature $T_4$, face velocity $v$ | kg/m³, °C, m/s | [1A · Plume state and flow basis](1a-plume-and-flow.md) |
+| Air density $\rho_{\mathrm{pl}}$, temperature $T_{\mathrm{pl}}$, face velocity $v$ | kg/m³, °C, m/s | [1A · Plume state and flow basis](1a-plume-and-flow.md) |
 | Droplet size spread $F(d)$, largest size $d_\mathrm{max}$ | —, µm | [1B · Inlet drift droplets](1b-inlet-droplets.md) |
 | Ruiz capture $\varepsilon(\mathrm{St})$, Stokes number $\mathrm{St}$, loss coefficient $K_p$ | — | [Eliminator correlations](correlations.md) |
 
