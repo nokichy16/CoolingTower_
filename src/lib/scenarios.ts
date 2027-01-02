@@ -14,6 +14,7 @@ import {
   type TowerResults,
 } from './model.ts'
 import { INPUT_LIMITS, type Limit } from './input-limits.ts'
+import { roundsToZero, small } from './format.ts'
 
 const BOM = '﻿'
 const HEADER = ['Quantity', 'Value'] as const
@@ -91,7 +92,8 @@ const INPUT_ROWS: InputRow[] = [
 ]
 
 /** Fixed decimals, no thousands separator; empty when not finite. */
-const fixed = (v: number, k: number) => (Number.isFinite(v) ? v.toFixed(k) : '')
+const fixed = (v: number, k: number) =>
+  !Number.isFinite(v) ? '' : roundsToZero(v, k) ? small(v) : v.toFixed(k)
 /** Significant figures; empty when not finite. */
 const sigFig = (v: number, k = 4) => (Number.isFinite(v) ? String(Number(v.toPrecision(k))) : '')
 

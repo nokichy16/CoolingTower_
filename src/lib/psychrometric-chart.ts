@@ -91,22 +91,55 @@ function lastVisible(values: (number | null)[]): number {
   return last
 }
 
+/** The values the chart is built from. No other result can change it. */
+export interface ChartInputs {
+  pressure: number // Pa
+  t: number // plume: °C
+  rh: number // %
+  omega: number // kg/kg da
+  h: number // kJ/kg da
+  dewPoint: number // °C
+  outletT: number // recovery outlet: °C
+  outletOmega: number // kg/kg da
+  outletH: number // kJ/kg da
+  dOmega: number // kg/kg da
+  dH: number // kJ/kg da
+  feasible: boolean
+}
+
+export function chartInputs({ inputs, plume, recovery }: TowerResults): ChartInputs {
+  return {
+    pressure: inputs.pressure,
+    t: plume.t,
+    rh: plume.rh,
+    omega: plume.omega,
+    h: plume.h,
+    dewPoint: plume.dewPoint,
+    outletT: recovery.t,
+    outletOmega: recovery.omega,
+    outletH: recovery.h,
+    dOmega: recovery.dOmega,
+    dH: recovery.dH,
+    feasible: recovery.feasible,
+  }
+}
+
 export function buildPsychrometricChart(
-  r: TowerResults,
+  r: ChartInputs,
 ): PsychrometricChartData {
-  const p = r.inputs.pressure
+  const p = r.pressure
 
   const plume: StatePoint = {
-    t: r.plume.t,
-    w: r.plume.omega * 1000,
-    rh: r.plume.rh,
-    h: r.plume.h,
+    t: r.t,
+    w: r.omega * 1000,
+    rh: r.rh,
+    h: r.h,
   }
   const recovery: StatePoint = {
-    t: r.recovery.t,
-    w: r.recovery.omega * 1000,
+    t: r.outletT,
+    w: r.outletOmega * 1000,
     rh: 100,
-    h: r.recovery.h,
+    h: r.outletH,
   }
 
   // Axis window — same padding rules as the original chart.
@@ -188,7 +221,7 @@ export function buildPsychrometricChart(
 
   // Sensible cooling at constant W from the plume to its dew point, then
   // condensation along the saturation curve down to the recovery outlet.
-  const tDew = r.plume.dewPoint
+  const tDew = r.dewPoint
   const lo = Math.min(recovery.t, tDew)
   rows.forEach((row) => {
     const t = row.t
@@ -211,11 +244,11 @@ export function buildPsychrometricChart(
     yMax,
     plume,
     recovery,
-    condensedGrams: r.recovery.dOmega * 1000,
-    heatRemoved: r.recovery.dH,
+    condensedGrams: r.dOmega * 1000,
+    heatRemoved: r.dH,
     deltaT: plume.t - recovery.t,
     dewPoint: tDew,
     processKey: PROCESS_KEY,
-    hasProcess: r.recovery.feasible && Math.abs(plume.t - recovery.t) > 1e-6,
+    hasProcess: r.feasible && Math.abs(plume.t - recovery.t) > 1e-6,
   }
 }

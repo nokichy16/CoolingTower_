@@ -23,6 +23,8 @@ import {
 import type { TowerResults } from '../lib/model'
 import {
   buildPsychrometricChart,
+  chartInputs,
+  type ChartInputs,
   type PsychrometricChartData,
 } from '../lib/psychrometric-chart'
 import { fmt } from '../lib/format'
@@ -124,8 +126,8 @@ function useNarrow(): boolean {
   return narrow
 }
 
-function PsychrometricChart({ r }: { r: TowerResults }) {
-  const c = useMemo(() => buildPsychrometricChart(r), [r])
+function Chart(input: ChartInputs) {
+  const c = useMemo(() => buildPsychrometricChart(input), [input])
   const narrow = useNarrow()
   const processPoints = c.rows.flatMap((row) => {
     const w = row[c.processKey]
@@ -340,6 +342,10 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
   )
 }
 
-// Skips re-rendering while its props are the same objects (see App: the
-// graphs get deferred results, so a slider drag does not wait for them).
-export default memo(PsychrometricChart)
+// Re-renders only when a value the chart uses changes, so an input such as
+// cycles of concentration does not rebuild it.
+const MemoChart = memo(Chart)
+
+export default function PsychrometricChart({ r }: { r: TowerResults }) {
+  return <MemoChart {...chartInputs(r)} />
+}
