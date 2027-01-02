@@ -118,6 +118,8 @@ export default function StageResults({
         { label: 'Superficial air velocity, inlet = outlet', formula: 'j_g = V̇ / A', value: fmt(d.superficial.airIn, 3), unit: 'm/s' },
         { label: 'Superficial water velocity, inlet', formula: 'j_l,in = ṁ_drift,in / (ρ_w·A)', value: sig(d.superficial.waterIn * 1e6, 3), unit: '×10⁻⁶ m/s' },
         { label: 'Superficial water velocity, outlet', formula: 'j_l,out = ṁ_esc / (ρ_w·A)', value: sig(d.superficial.waterOut * 1e6, 3), unit: '×10⁻⁶ m/s' },
+        { label: 'Quality, inlet', formula: 'x_in = ρV̇ / (ρV̇ + ṁ_drift,in)', value: fmt(d.quality.in, 4), unit: '' },
+        { label: 'Quality, outlet', formula: 'x_out = ρV̇ / (ρV̇ + ṁ_esc)', value: fmt(d.quality.out, 4), unit: '' },
       ],
       notes: [
         ...r.eliminator.pressureRangeIssues.map((t) => `Outside the Ruiz pressure-correlation range: ${t}.`),

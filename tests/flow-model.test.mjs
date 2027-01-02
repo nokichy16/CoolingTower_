@@ -275,6 +275,19 @@ test('superficial velocity is phase volume flow over the whole area', () => {
   closeTo(waterOut / waterIn, r.droplets.massEscaping)
 })
 
+test('flow quality is gas mass flow over total mass flow', () => {
+  const r = solveTower(DEFAULT_INPUTS)
+  const gas = r.plume.rho * r.plume.vDot
+  closeTo(r.droplets.quality.in, gas / (gas + 0.3))
+  closeTo(r.droplets.quality.out, gas / (gas + r.droplets.driftEscaping))
+  const wet = solveTower({ ...DEFAULT_INPUTS, circulatingWaterFlow: 2000, inletDriftRate: 5 })
+  closeTo(wet.droplets.quality.in, gas / (gas + 100))
+  for (const bad of [{ plumeVelocity: 0 }, { flowArea: 0 }]) {
+    const { quality } = solveTower({ ...DEFAULT_INPUTS, ...bad }).droplets
+    assert.ok(Number.isNaN(quality.in) && Number.isNaN(quality.out))
+  }
+})
+
 test('superficial velocity is NaN when it uses an invalid input', () => {
   const noVelocity = solveTower({ ...DEFAULT_INPUTS, plumeVelocity: 0 }).droplets.superficial
   assert.ok(Number.isNaN(noVelocity.airIn) && Number.isNaN(noVelocity.airOut))
