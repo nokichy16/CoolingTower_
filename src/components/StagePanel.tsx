@@ -188,7 +188,7 @@ export default function StagePanel({
                   onChange={(next) => onChange({ customPerformance: next })}
                 />
               </EliminatorPicker>
-              <SuperficialVelocity droplets={r.droplets} />
+              {inputs.eliminatorId !== 'custom' && <SuperficialVelocity droplets={r.droplets} />}
             </div>
           </>
         )}
