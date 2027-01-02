@@ -2,7 +2,7 @@
 
 Up: [Flowchart overview](README.md)
 
-The app runs the full model once for each eliminator. It changes only the eliminator. It does this only when stage 3 (fan) is open, or when stage 2 is open and the eliminator is not custom. The fan table shows all seven rows. The eliminator table shows A to F. A click on a row selects that eliminator.
+The app runs the model once for each eliminator. It changes only the eliminator. It calculates the plume state once and uses it for all of them. It does this only when stage 3 (fan) is open, or when stage 2 is open and the eliminator is not custom. The fan table shows all seven rows. The eliminator table shows A to F. A click on a row selects that eliminator.
 
 `src/lib/model.ts · compareEliminators · src/App.tsx`
 
