@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import SymbolText from './SymbolText'
 
 interface FieldProps {
   label: string
@@ -61,7 +62,7 @@ export default function Field({
       <div className="field-head">
         <span className="field-label">
           {label}
-          {sym && <span className="field-sym">{sym}</span>}
+          {sym && <span className="field-sym"><SymbolText text={sym} /></span>}
         </span>
         <span className="field-number">
           <input

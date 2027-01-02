@@ -42,11 +42,11 @@ and publishes the website.
 
 The plume leaving the fill is prescribed directly:
 
-- exhaust-plume temperature `T₄`
-- exhaust relative humidity `RH₄`
+- exhaust-plume temperature `T_pl`
+- exhaust relative humidity `RH_pl`
 - atmospheric pressure `P`
 - full-face flow area `A`
-- superficial air velocity after the fill `u₄` (`j_g = V̇/A`)
+- superficial air velocity after the fill `u_pl` (`j_g = V̇/A`)
 
 The app does not force the plume to saturation. It calculates humidity ratio,
 enthalpy, moist-air density and dew point from the selected state. Flow area and
@@ -80,18 +80,18 @@ not calculate the fill or tower water loop.
 ### Plume state
 
 ```text
-ω₄ = f(T₄, RH₄, P)
-h₄ = 1.006 T₄ + ω₄(2501 + 1.86 T₄)
-T_dew = f(ω₄, P)
+ω_pl = f(T_pl, RH_pl, P)
+h_pl = 1.006 T_pl + ω_pl(2501 + 1.86 T_pl)
+T_dew = f(ω_pl, P)
 ```
 
 The coordinated flow basis is:
 
 ```text
-u_de = u₄
-V̇ = A u₄
-ṁ_a = ρ₄ V̇ / (1 + ω₄)
-Δp_de = K(Re(u₄)) ½ρ₄u₄²
+u_de = u_pl
+V̇ = A u_pl
+ṁ_a = ρ_pl V̇ / (1 + ω_pl)
+Δp_de = K(Re(u_pl)) ½ρ_plu_pl²
 ```
 
 The linked dry-air mass-flow input scales recovered water and cooling duty.
@@ -124,14 +124,14 @@ electrical motor power or whole-tower fan duty.
 ### Vapour recovery
 
 ```text
-T₅ = T_dew − ΔT_dew
-T₅ ≥ 0 °C
-ω₅ = ω_sat(T₅, P)
+T_rec = T_dew − ΔT_dew
+T_rec ≥ 0 °C
+ω_rec = ω_sat(T_rec, P)
 
-Δω = ω₄ − ω₅
+Δω = ω_pl − ω_rec
 ṁ_theory = ṁ_a Δω
 
-Δh = h₄ − h₅
+Δh = h_pl − h_rec
 Q̇_cooling ≈ ṁ_a Δh
 e = Δh / Δω
 ```

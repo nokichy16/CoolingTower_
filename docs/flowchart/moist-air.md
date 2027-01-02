@@ -22,7 +22,7 @@ These functions find the properties of moist air from temperature, relative humi
 
 | Value | Unit | Used by |
 |---|---|---|
-| Humidity ratio $\omega_4$, enthalpy $h_4$, density $\rho_4$, dew point $T_\mathrm{dew}$, vapour pressure $p_v$ | kg/kg, kJ/kg da, kg/m³, °C, Pa | [1A · Plume state and flow basis](1a-plume-and-flow.md) |
+| Humidity ratio $\omega_{\mathrm{pl}}$, enthalpy $h_{\mathrm{pl}}$, density $\rho_{\mathrm{pl}}$, dew point $T_\mathrm{dew}$, vapour pressure $p_v$ | kg/kg, kJ/kg da, kg/m³, °C, Pa | [1A · Plume state and flow basis](1a-plume-and-flow.md) |
 | Saturation humidity ratio $\omega_\mathrm{sat}$, saturation enthalpy $h_\mathrm{sat}$ | kg/kg, kJ/kg da | [4 · Condensation recovery](4-recovery.md), [Psychrometric chart](psychrometric-chart.md) |
 
 ## Notes

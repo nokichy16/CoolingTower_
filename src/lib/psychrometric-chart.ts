@@ -7,7 +7,7 @@
  * psychrometric primitives are swapped for this project's shared
  * `psychrometrics` module, which works in Pa rather than kPa.
  *
- * State 1 is the prescribed exhaust plume. State 2 is the recovery outlet,
+ * The plume point is the prescribed exhaust plume. The recovery point is the recovery outlet,
  * which this model always treats as saturated — so the process path ends on
  * the 100 % RH curve rather than at a user-set outlet humidity.
  */
@@ -52,8 +52,8 @@ export interface PsychrometricChartData {
   maxT: number
   yMin: number
   yMax: number
-  state1: StatePoint
-  state2: StatePoint
+  plume: StatePoint
+  recovery: StatePoint
   /** g water condensed per kg dry air. */
   condensedGrams: number
   /** kJ removed per kg dry air. */
@@ -96,13 +96,13 @@ export function buildPsychrometricChart(
 ): PsychrometricChartData {
   const p = r.inputs.pressure
 
-  const state1: StatePoint = {
+  const plume: StatePoint = {
     t: r.plume.t,
     w: r.plume.omega * 1000,
     rh: r.plume.rh,
     h: r.plume.h,
   }
-  const state2: StatePoint = {
+  const recovery: StatePoint = {
     t: r.recovery.t,
     w: r.recovery.omega * 1000,
     rh: 100,
@@ -110,12 +110,12 @@ export function buildPsychrometricChart(
   }
 
   // Axis window — same padding rules as the original chart.
-  let minT = Math.max(-20, Math.floor((Math.min(state1.t, state2.t) - 7) / 2.5) * 2.5)
-  let maxT = Math.min(100, Math.ceil((Math.max(state1.t, state2.t) + 9) / 2.5) * 2.5)
+  let minT = Math.max(-20, Math.floor((Math.min(plume.t, recovery.t) - 7) / 2.5) * 2.5)
+  let maxT = Math.min(100, Math.ceil((Math.max(plume.t, recovery.t) + 9) / 2.5) * 2.5)
   if (maxT - minT < 18) maxT = Math.min(100, minT + 18)
   if (maxT <= minT) maxT = minT + 18
 
-  const maxStateW = Math.max(state1.w, state2.w)
+  const maxStateW = Math.max(plume.w, recovery.w)
   // Classic chart layout: humidity ratio from zero.
   const yMin = 0
   const yMax = Math.max(8, Math.ceil((maxStateW * 1.35) / 5) * 5)
@@ -189,13 +189,13 @@ export function buildPsychrometricChart(
   // Sensible cooling at constant W from the plume to its dew point, then
   // condensation along the saturation curve down to the recovery outlet.
   const tDew = r.plume.dewPoint
-  const lo = Math.min(state2.t, tDew)
+  const lo = Math.min(recovery.t, tDew)
   rows.forEach((row) => {
     const t = row.t
-    if (t > state1.t || t < lo) {
+    if (t > plume.t || t < lo) {
       row[PROCESS_KEY] = null
     } else if (t >= tDew) {
-      row[PROCESS_KEY] = state1.w
+      row[PROCESS_KEY] = plume.w
     } else {
       row[PROCESS_KEY] = omegaSat(t, p) * 1000
     }
@@ -209,13 +209,13 @@ export function buildPsychrometricChart(
     maxT,
     yMin,
     yMax,
-    state1,
-    state2,
+    plume,
+    recovery,
     condensedGrams: r.recovery.dOmega * 1000,
     heatRemoved: r.recovery.dH,
-    deltaT: state1.t - state2.t,
+    deltaT: plume.t - recovery.t,
     dewPoint: tDew,
     processKey: PROCESS_KEY,
-    hasProcess: r.recovery.feasible && Math.abs(state1.t - state2.t) > 1e-6,
+    hasProcess: r.recovery.feasible && Math.abs(plume.t - recovery.t) > 1e-6,
   }
 }

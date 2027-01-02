@@ -3,7 +3,7 @@
  *
  * Ported from the original single-file Plotly webapp. The chart content is the
  * same — relative-humidity background curves, constant-enthalpy lines, and the
- * state 1 → state 2 process path — but it is drawn with the Recharts primitives
+ * plume → recovery process path — but it is drawn with the Recharts primitives
  * this project already uses, so the app keeps one chart library and one visual
  * language. The numeric callouts that Plotly drew as paper annotations are
  * plain markup underneath the plot, where they stay legible at any width.
@@ -36,8 +36,8 @@ const RH_MAIN = INK
 const RH_FAINT = 'rgba(22, 25, 29, 0.28)'
 const ENTHALPY = 'rgba(22, 25, 29, 0.38)'
 const PATH = OKABE.blue
-const STATE_1 = OKABE.orange
-const STATE_2 = OKABE.blue
+const PLUME_COLOR = OKABE.orange
+const RECOVERY_COLOR = OKABE.blue
 
 function ticksBetween(min: number, max: number, step: number): number[] {
   const out: number[] = []
@@ -69,7 +69,7 @@ function ChartTooltip({ active, label, payload, chart }: TooltipProps) {
 
   const hoveredTemperature = Number(label)
   const stateThreshold = ((chart.maxT - chart.minT) / 80) * 1.25
-  const nearestState = [chart.state1, chart.state2]
+  const nearestState = [chart.plume, chart.recovery]
     .map((state, index) => ({
       state,
       index: index + 1,
@@ -151,14 +151,14 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
       <div className="chart-legend-row" aria-label="Chart legend">
         <span><i className="is-dash" style={{ borderColor: ENTHALPY }} />Enthalpy h (kJ/kg da)</span>
         <span><i className="is-line" style={{ color: PATH }} />Process path</span>
-        <span><i className="is-dot is-filled" style={{ background: STATE_1 }} />1 · Recovery inlet</span>
-        <span><i className="is-dot is-filled" style={{ background: STATE_2 }} />2 · Recovery state</span>
+        <span><i className="is-dot is-filled" style={{ background: PLUME_COLOR }} />pl · Recovery inlet</span>
+        <span><i className="is-dot is-filled" style={{ background: RECOVERY_COLOR }} />rec · Recovery state</span>
       </div>
 
       <div
         className="chart"
         role="img"
-        aria-label={`Recovery process from the inlet plume state at ${fmt(c.state1.t, 1)} degrees Celsius and ${fmt(c.state1.rh, 1)} percent relative humidity to the calculated saturated recovery state at ${fmt(c.state2.t, 1)} degrees Celsius. Humidity ratio decreases from ${fmt(c.state1.w, 2)} to ${fmt(c.state2.w, 2)} grams of water per kilogram of dry air.`}
+        aria-label={`Recovery process from the inlet plume state at ${fmt(c.plume.t, 1)} degrees Celsius and ${fmt(c.plume.rh, 1)} percent relative humidity to the calculated saturated recovery state at ${fmt(c.recovery.t, 1)} degrees Celsius. Humidity ratio decreases from ${fmt(c.plume.w, 2)} to ${fmt(c.recovery.w, 2)} grams of water per kilogram of dry air.`}
       >
         <div className="chart-box">
         <ResponsiveContainer width="100%" height="100%">
@@ -294,22 +294,22 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
             )}
 
             <ReferenceDot
-              x={c.state1.t}
-              y={c.state1.w}
+              x={c.plume.t}
+              y={c.plume.w}
               r={5.5}
-              fill={STATE_1}
+              fill={PLUME_COLOR}
               stroke="#ffffff"
               strokeWidth={2}
-              label={pointLabel('1', STATE_1, 8, 18, 'start', 700)}
+              label={pointLabel('pl', PLUME_COLOR, 8, 18, 'start', 700)}
             />
             <ReferenceDot
-              x={c.state2.t}
-              y={c.state2.w}
+              x={c.recovery.t}
+              y={c.recovery.w}
               r={5.5}
-              fill={STATE_2}
+              fill={RECOVERY_COLOR}
               stroke="#ffffff"
               strokeWidth={2}
-              label={pointLabel('2', STATE_2, 8, 18, 'start', 700)}
+              label={pointLabel('rec', RECOVERY_COLOR, 8, 18, 'start', 700)}
             />
           </LineChart>
         </ResponsiveContainer>
@@ -322,16 +322,16 @@ function PsychrometricChart({ r }: { r: TowerResults }) {
           <thead>
             <tr>
               <th>State</th>
-              <th><span className="psychro-key" style={{ background: STATE_1 }} />1 · Recovery inlet</th>
-              <th><span className="psychro-key" style={{ background: STATE_2 }} />2 · Recovery state</th>
+              <th><span className="psychro-key" style={{ background: PLUME_COLOR }} />pl · Recovery inlet</th>
+              <th><span className="psychro-key" style={{ background: RECOVERY_COLOR }} />rec · Recovery state</th>
             </tr>
           </thead>
           <tbody>
             {/* units in the row name, so values never wrap */}
-            <tr><th>Temperature <small>°C</small></th><td>{fmt(c.state1.t, 1)}</td><td>{fmt(c.state2.t, 1)}</td></tr>
-            <tr><th>Relative humidity <small>%</small></th><td>{fmt(c.state1.rh, 1)}</td><td>100</td></tr>
-            <tr><th>Humidity ratio <small>g/kg da</small></th><td>{fmt(c.state1.w, 2)}</td><td>{fmt(c.state2.w, 2)}</td></tr>
-            <tr><th>Enthalpy <small>kJ/kg da</small></th><td>{fmt(c.state1.h, 2)}</td><td>{fmt(c.state2.h, 2)}</td></tr>
+            <tr><th>Temperature <small>°C</small></th><td>{fmt(c.plume.t, 1)}</td><td>{fmt(c.recovery.t, 1)}</td></tr>
+            <tr><th>Relative humidity <small>%</small></th><td>{fmt(c.plume.rh, 1)}</td><td>100</td></tr>
+            <tr><th>Humidity ratio <small>g/kg da</small></th><td>{fmt(c.plume.w, 2)}</td><td>{fmt(c.recovery.w, 2)}</td></tr>
+            <tr><th>Enthalpy <small>kJ/kg da</small></th><td>{fmt(c.plume.h, 2)}</td><td>{fmt(c.recovery.h, 2)}</td></tr>
           </tbody>
         </table>
       </div>

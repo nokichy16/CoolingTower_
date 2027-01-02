@@ -14,7 +14,7 @@ The app finds the ideal air power as the air volume flow times the eliminator pr
 
 | Value | Unit | From |
 |---|---|---|
-| Flow area $A$, velocity $u_4$, air density $\rho_4$, temperature $T_4$ | m², m/s, kg/m³, °C | [1A · Plume state and flow basis](1a-plume-and-flow.md) |
+| Flow area $A$, velocity $u_{\mathrm{pl}}$, air density $\rho_{\mathrm{pl}}$, temperature $T_{\mathrm{pl}}$ | m², m/s, kg/m³, °C | [1A · Plume state and flow basis](1a-plume-and-flow.md) |
 | Pressure loss $\Delta p$ | Pa | [2 · Drift through the eliminator](2-eliminator.md) |
 | Loss coefficient $K_p$, air viscosity $\mu$ | -, Pa·s | [Eliminator correlations](correlations.md) |
 

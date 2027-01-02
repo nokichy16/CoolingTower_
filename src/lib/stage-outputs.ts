@@ -22,13 +22,13 @@ export function stageValues(r: TowerResults): Record<string, StageValue> {
   const d = r.droplets
   const dist = distributionParams(r.inputs)
   const list: StageValue[] = [
-    { key: 'T4', label: 'T₄', tex: 'T_4', value: p.t, unit: '°C', digits: 1, from: 'plume' },
-    { key: 'u', label: 'u₄', tex: 'u_4', value: p.velocity, unit: 'm/s', digits: 2, from: 'plume' },
-    { key: 'rho', label: 'ρ₄', tex: '\\rho_4', value: p.rho, unit: 'kg/m³', digits: 3, from: 'plume' },
+    { key: 'TPl', label: 'T_pl', tex: 'T_{\\mathrm{pl}}', value: p.t, unit: '°C', digits: 1, from: 'plume' },
+    { key: 'u', label: 'u_pl', tex: 'u_{\\mathrm{pl}}', value: p.velocity, unit: 'm/s', digits: 2, from: 'plume' },
+    { key: 'rho', label: 'ρ_pl', tex: '\\rho_{\\mathrm{pl}}', value: p.rho, unit: 'kg/m³', digits: 3, from: 'plume' },
     { key: 'mu', label: 'μ', tex: '\\mu', value: r.eliminator.dynamicViscosity * 1e6, unit: 'µPa·s', digits: 2, from: 'plume' },
     { key: 'vdot', label: 'V̇', tex: '\\dot V', value: p.vDot, unit: 'm³/s', digits: 1, from: 'plume' },
-    { key: 'omega4', label: 'ω₄', tex: '\\omega_4', value: p.omega, unit: 'kg/kg', digits: 4, from: 'plume' },
-    { key: 'h4', label: 'h₄', tex: 'h_4', value: p.h, unit: 'kJ/kg', digits: 1, from: 'plume' },
+    { key: 'omegaPl', label: 'ω_pl', tex: '\\omega_{\\mathrm{pl}}', value: p.omega, unit: 'kg/kg', digits: 4, from: 'plume' },
+    { key: 'hPl', label: 'h_pl', tex: 'h_{\\mathrm{pl}}', value: p.h, unit: 'kJ/kg', digits: 1, from: 'plume' },
     { key: 'tdew', label: 'T_dew', tex: 'T_{\\mathrm{dew}}', value: p.dewPoint, unit: '°C', digits: 1, from: 'plume' },
     { key: 'mda', label: 'ṁ_da', tex: '\\dot m_{\\mathrm{da}}', value: p.airMassFlow, unit: 'kg/s', digits: 1, from: 'plume' },
     { key: 'min', label: 'ṁ_in', tex: '\\dot m_{\\mathrm{in}}', value: d.driftInlet, unit: 'kg/s', digits: 3, from: 'drift' },
@@ -47,7 +47,7 @@ export function stageValues(r: TowerResults): Record<string, StageValue> {
 
 /** Key outputs shown for each stage in the stage list. */
 export const STAGE_KEY_OUTPUTS: Record<StageId, string[]> = {
-  plume: ['mda', 'vdot', 'omega4', 'tdew', 'h4', 'rho'],
+  plume: ['mda', 'vdot', 'omegaPl', 'tdew', 'hPl', 'rho'],
   drift: ['min', 'dmed', 'dmax'],
   droplets: ['esc', 'mesc', 'dp'],
   fan: ['pair', 'dp', 'vdot'],
