@@ -14,12 +14,10 @@ import { logClasses } from './logBins'
 import { fmt, sig } from '../lib/format'
 import {
   countAxisLabel,
-  D_MIN_AXIS,
   INK,
   logDiameterAxis,
   OKABE,
   RESEARCH_TICK,
-  RUIZ_FLOOR_UM,
   TOOLTIP_STYLE,
   xLabel,
 } from './chartTheme'
@@ -66,8 +64,6 @@ function EliminatorCount({
           data={data}
           margin={{ top: 16, right: 4, bottom: 8, left: -6 }}
         >
-          <ReferenceArea yAxisId="n" x1={D_MIN_AXIS} x2={Math.min(RUIZ_FLOOR_UM, dropletDMax)} fill={INK} fillOpacity={0.06} stroke="none"
-            label={{ value: '< 25 µm', position: 'insideTopLeft', fill: '#4b525a', fontSize: 13 }} />
           <XAxis dataKey="d" {...logDiameterAxis(dropletDMax)} padding={{ right: 10 }} label={xLabel('d  (µm), classes of equal log width')} />
           <YAxis
             yAxisId="n"

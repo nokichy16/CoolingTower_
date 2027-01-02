@@ -1,7 +1,6 @@
 import {
   ComposedChart,
   Line,
-  ReferenceArea,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -17,7 +16,6 @@ import {
   logDiameterAxis,
   OKABE,
   RESEARCH_TICK,
-  RUIZ_FLOOR_UM,
   TOOLTIP_STYLE,
   xLabel,
   yLabel,
@@ -75,8 +73,6 @@ function EliminatorOutput({
       <div className="chart-box">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 16, right: 78, bottom: 8, left: 0 }}>
-          <ReferenceArea x1={D_MIN_AXIS} x2={Math.min(RUIZ_FLOOR_UM, dMaxUm)} fill={INK} fillOpacity={0.06} stroke="none"
-            label={{ value: '< 25 µm', position: 'insideTopLeft', fill: '#4b525a', fontSize: 13 }} />
           <XAxis
             dataKey="d"
             {...logDiameterAxis(dMaxUm)}
