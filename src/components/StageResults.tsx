@@ -1,7 +1,7 @@
 import { distributionParams, type TowerResults } from '../lib/model'
 import { describeSpec, RUIZ_LIMITS, selectionName } from '../lib/eliminators'
 import type { StageId, StagePath } from '../lib/stages'
-import { fmt, sig } from '../lib/format'
+import { fmt, sig, INVALID } from '../lib/format'
 import { lazy, Suspense } from 'react'
 
 // KaTeX is large, so the maths notation loads after the page; until then
@@ -65,7 +65,7 @@ export default function StageResults({
         { label: 'Saturation pressure', formula: 'p_sat = 610.94·exp(17.625T / (T + 243.04))', value: fmt(r.plume.pSat, 0), unit: 'Pa' },
         { label: 'Vapour pressure', formula: 'p_v = RH·p_sat', value: fmt(r.plume.pv, 0), unit: 'Pa' },
         { label: 'Humidity ratio ω₄', formula: 'ω = 0.622·p_v / (P − p_v)', value: sig(r.plume.omega, 4), unit: 'kg/kg da' },
-        { label: 'Dew point', formula: 'T_dew : p_sat(T_dew) = p_v', value: fmt(r.plume.dewPoint, 1), unit: '°C' },
+        { label: 'Dew point', formula: 'T_dew : p_sat(T_dew) = p_v', value: Number.isNaN(r.plume.dewPoint) ? '—' : fmt(r.plume.dewPoint, 1), unit: '°C' },
         { label: 'Enthalpy h₄', formula: 'h = 1.006T + ω(2501 + 1.86T)', value: fmt(r.plume.h, 1), unit: 'kJ/kg da' },
         { label: 'Moist-air density ρ', formula: 'ρ = (1 + ω)P / (R_da·T(1 + 1.608ω))', value: fmt(r.plume.rho, 3), unit: 'kg/m³' },
         { label: 'Volumetric flow V̇', formula: 'V̇ = A·u', value: fmt(r.plume.vDot, 1), unit: 'm³/s' },
@@ -177,7 +177,7 @@ export default function StageResults({
           </span>
           <span className="row-value">
             <strong>{row.value}</strong>
-            {row.unit && <small>{row.unit}</small>}
+            {row.unit && row.value !== INVALID && <small>{row.unit}</small>}
           </span>
         </li>
       ))}
