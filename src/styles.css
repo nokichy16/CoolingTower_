@@ -1040,6 +1040,8 @@ input[type='range']::-moz-range-thumb {
   .stage-recovery .stage-input-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
   .stage-recovery .stage-input-panel > .stage-graph,
   .stage-recovery .stage-input-panel > .psychro-table-wrap { grid-column: 1 / -1; }
+  /* the same space above both inputs, so that they line up */
+  .stage-recovery .stage-input-panel > .field { display: flex; flex-direction: column; justify-content: space-between; margin-top: 18px; }
   .stage-recovery .process-chart .chart-box { height: 360px; }
 }
 
