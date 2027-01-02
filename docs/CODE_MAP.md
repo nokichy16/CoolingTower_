@@ -82,7 +82,7 @@ flowchart TD
     DD["droplet-distribution.ts<br/>paramsFromMeanSigma, F(d), efficiencySplit"]
     EL["eliminators.ts<br/>Re, Kp, St, eps(d)"]
     MO["model.ts : solveTower<br/>assembles TowerResults"]
-    CMP["model.ts : compareEliminators<br/>one full solve per eliminator"]
+    CMP["model.ts : compareEliminators<br/>one solve per eliminator, one shared plume state"]
     PC["psychrometric-chart.ts<br/>buildPsychrometricChart"]
     SO["stage-outputs.ts : stageValues"]
   end
@@ -498,5 +498,5 @@ Recorded because each one looked like a possible mismatch:
   `p_v`.
 - The cumulative drift graph closes: `captured + escaping = inlet` at every
   diameter, on one basis.
-- Every eliminator row in the comparison table comes from a full `solveTower`
-  run, not from a shortcut.
+- Every eliminator row in the comparison table comes from a `solveTower` run.
+  The runs share one plume state (`plumeAirState`).

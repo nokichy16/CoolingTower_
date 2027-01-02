@@ -177,15 +177,32 @@ export function velocityFromDryAirMassFlow(
   return (dryAirMassFlow * (1 + omega)) / (rho * flowArea)
 }
 
-export function solveTower(inputs: TowerInputs): TowerResults {
-  const omega4 = humidityRatio(
+/**
+ * Moist-air state of the plume. It depends only on plume temperature, RH and
+ * pressure, so it is the same for every eliminator.
+ */
+export function plumeAirState(
+  inputs: Pick<TowerInputs, 'plumeTemperature' | 'plumeRh' | 'pressure'>,
+): Pick<PlumeState, 'omega' | 'h' | 'rho' | 'dewPoint'> {
+  const omega = humidityRatio(
     inputs.plumeTemperature,
     inputs.plumeRh,
     inputs.pressure,
   )
-  const h4 = enthalpy(inputs.plumeTemperature, omega4)
-  const rho4 = density(inputs.plumeTemperature, omega4, inputs.pressure)
-  const tDew = dewPoint(omega4, inputs.pressure)
+  return {
+    omega,
+    h: enthalpy(inputs.plumeTemperature, omega),
+    rho: density(inputs.plumeTemperature, omega, inputs.pressure),
+    dewPoint: dewPoint(omega, inputs.pressure),
+  }
+}
+
+/** `air` must be the plume state of these inputs; pass it to reuse it. */
+export function solveTower(
+  inputs: TowerInputs,
+  air = plumeAirState(inputs),
+): TowerResults {
+  const { omega: omega4, h: h4, rho: rho4, dewPoint: tDew } = air
   const flowAreaValid = Number.isFinite(inputs.flowArea) && inputs.flowArea > 0
   const velocityValid =
     Number.isFinite(inputs.plumeVelocity) && inputs.plumeVelocity > 0
@@ -431,13 +448,17 @@ export interface EliminatorComparisonRow {
   driftCaptured: number // kg/s
 }
 
-/** The full model run once per eliminator, with only the eliminator changed. */
+/**
+ * The model run once per eliminator, with only the eliminator changed. The
+ * plume state is calculated once and used for all of them.
+ */
 export function compareEliminators(
   inputs: TowerInputs,
   ids: readonly SelectionId[],
 ): EliminatorComparisonRow[] {
+  const air = plumeAirState(inputs)
   return ids.map((id) => {
-    const r = solveTower({ ...inputs, eliminatorId: id })
+    const r = solveTower({ ...inputs, eliminatorId: id }, air)
     return {
       id,
       type: r.eliminator.spec.type,
