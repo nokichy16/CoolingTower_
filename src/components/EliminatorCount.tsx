@@ -47,6 +47,9 @@ function EliminatorCount({
     return logClasses(p, efficiency).map((r) => ({ ...r, escKgs: driftInlet * r.escMass }))
   }, [dropletMean, dropletSigma, dropletDMax, efficiency, driftInlet])
 
+  // NaN: the velocity is invalid, so there is no capture to draw
+  const valid = !Number.isNaN(droplets.massEscaping)
+
   return (
     <section className="stage-graph" aria-labelledby="eliminator-count-title">
       <h3 className="input-group-title" id="eliminator-count-title">
@@ -54,8 +57,8 @@ function EliminatorCount({
       </h3>
       <div className="chart-legend-row">
         <span><i style={{ background: 'transparent', border: `1px solid ${OKABE.grey}` }} />Inlet</span>
-        <span><i style={{ background: OKABE.blue }} />Escaping</span>
-        <span><i className="is-dash is-dotted" style={{ color: INK }} />ε(d)</span>
+        <span><i style={{ background: OKABE.blue }} />{valid ? 'Escaping' : 'Escaping: invalid'}</span>
+        <span><i className="is-dash is-dotted" style={{ color: INK }} />{valid ? 'ε(d)' : 'ε(d): invalid'}</span>
       </div>
       <div className="chart-box">
       <ResponsiveContainer width="100%" height="100%">
@@ -106,7 +109,7 @@ function EliminatorCount({
             <ReferenceArea key={`in${r.a}`} yAxisId="n" x1={r.a} x2={r.b} y1={0} y2={r.inlet}
               fill="#ffffff" fillOpacity={0} stroke={OKABE.grey} strokeWidth={0.9} ifOverflow="hidden" />
           ))}
-          {data.slice(0, -1).map((r) => (
+          {valid && data.slice(0, -1).map((r) => (
             <ReferenceArea key={`es${r.a}`} yAxisId="n" x1={r.a} x2={r.b} y1={0} y2={r.escaping}
               fill={OKABE.blue} fillOpacity={0.85} stroke="#ffffff" strokeWidth={0.8} ifOverflow="hidden" />
           ))}

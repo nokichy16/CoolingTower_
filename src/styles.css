@@ -1417,4 +1417,8 @@ html, body, .app { background: var(--bg); }
 .chart-legend-row span { white-space: nowrap; }
 .stage-panel .chart-legend-row i.is-line, .stage-panel .chart-legend-row i.is-dash { width: 16px; height: 0; vertical-align: 4px; }
 
+/* "invalid" must fit in the number box */
+.field-value-input::placeholder { font-size: 13px; }
+/* "invalid" is wider than a number: keep the fan table inside a phone screen */
+@media (max-width: 480px) { .fan-table td.num { padding-inline: 2px; letter-spacing: -0.04em; } }
 .stage-table .superficial-table { margin-top: 10px; }

@@ -137,6 +137,11 @@ export interface TowerResults {
       waterIn: number
       waterOut: number
     }
+    /**
+     * Flow quality x = ṁ_G / (ṁ_G + ṁ_L): moist-air mass flow over total mass
+     * flow, at the eliminator inlet and outlet. Liquid is drift water only.
+     */
+    quality: { in: number; out: number }
   }
   recovery: {
     t: number // °C recovery outlet / coil target
@@ -201,15 +206,12 @@ export function solveTower(
   const flowAreaValid = Number.isFinite(inputs.flowArea) && inputs.flowArea > 0
   const velocityValid =
     Number.isFinite(inputs.plumeVelocity) && inputs.plumeVelocity > 0
-  const eliminatorFaceVelocity = velocityValid ? inputs.plumeVelocity : 0
-  const evaluationVelocity = velocityValid ? inputs.plumeVelocity : 1e-6
-  const vDot = (flowAreaValid ? inputs.flowArea : 0) * eliminatorFaceVelocity
-  const airMassFlow = dryAirMassFlowFromVelocity(
-    rho4,
-    flowAreaValid ? inputs.flowArea : 0,
-    eliminatorFaceVelocity,
-    omega4,
-  )
+  // An invalid input is NaN here, so every result that depends on it is NaN
+  // and shows as "invalid". Results that do not depend on it keep their value.
+  const faceVelocity = velocityValid ? inputs.plumeVelocity : Number.NaN
+  const area = flowAreaValid ? inputs.flowArea : Number.NaN
+  const vDot = area * faceVelocity
+  const airMassFlow = dryAirMassFlowFromVelocity(rho4, area, faceVelocity, omega4)
 
   const distribution = distributionParams(inputs)
   // Pressure loss depends only on Reynolds; the representative droplet size
@@ -222,13 +224,13 @@ export function solveTower(
   const eliminator: RuizEliminatorResult = isCustom
     ? {
         spec: eliminatorSpec,
-        velocity: evaluationVelocity,
+        velocity: faceVelocity,
         dynamicViscosity,
         reynolds: Number.NaN,
         stokes: Number.NaN,
         // Equivalent loss coefficient of the chosen Δp at this velocity
         pressureCoefficient:
-          customDp / (0.5 * rho4 * evaluationVelocity ** 2),
+          customDp / (0.5 * rho4 * faceVelocity ** 2),
         collectionEfficiency: customEfficiency(distribution.dMedUm, custom),
         pressureRangeIssues: [],
         collectionRangeIssues: [],
@@ -238,17 +240,25 @@ export function solveTower(
     : evaluateRuizEliminator(
         eliminatorSpec,
         rho4,
-        evaluationVelocity,
+        faceVelocity,
         inputs.plumeTemperature,
         distribution.dMedUm,
       )
+  // Without a velocity there is no Re or St to check against the Ruiz range.
+  if (!velocityValid) {
+    const known = (issue: string) => !issue.includes('NaN')
+    eliminator.pressureRangeIssues = eliminator.pressureRangeIssues.filter(known)
+    eliminator.collectionRangeIssues = eliminator.collectionRangeIssues.filter(known)
+    eliminator.pressureSupported = eliminator.pressureRangeIssues.length === 0
+    eliminator.collectionSupported = eliminator.collectionRangeIssues.length === 0
+  }
   // Grade efficiency: every size is partly captured, by ε(d).
   const efficiency = (d: number) =>
     isCustom
       ? customEfficiency(d, custom)
       : collectionEfficiency(
           eliminatorSpec,
-          stokesNumber(eliminatorSpec, evaluationVelocity, dynamicViscosity, d),
+          stokesNumber(eliminatorSpec, faceVelocity, dynamicViscosity, d),
         )
   const split = efficiencySplit(distribution, efficiency)
   const massEscaping = split.escaping
@@ -260,15 +270,17 @@ export function solveTower(
     (Math.max(0, inputs.inletDriftRate) / 100)
   // Superficial velocities j = Q / A. The air state and A do not change across
   // the eliminator in this model, so j_g is the same at inlet and outlet.
-  const superficialAir = flowAreaValid ? vDot / inputs.flowArea : 0
-  const superficialWater = (massFlow: number) =>
-    flowAreaValid ? massFlow / (WATER_DENSITY * inputs.flowArea) : 0
+  const superficialAir = vDot / area
+  const superficialWater = (massFlow: number) => massFlow / (WATER_DENSITY * area)
+  // Flow quality x = ṁ_G / (ṁ_G + ṁ_L). The gas is moist air (vapour included).
+  // An invalid velocity or area makes ṁ_G, and so x, NaN.
+  const gasMassFlow = rho4 * vDot
+  const quality = (liquid: number) => gasMassFlow / (gasMassFlow + liquid)
   const collectionRangeIssues = eliminator.collectionRangeIssues
-  const pressureDrop = !velocityValid
-    ? 0
-    : isCustom
-      ? customDp
-      : eliminator.pressureCoefficient * 0.5 * rho4 * eliminatorFaceVelocity ** 2
+  // A custom Δp is set directly, so it does not depend on the velocity.
+  const pressureDrop = isCustom
+    ? customDp
+    : eliminator.pressureCoefficient * 0.5 * rho4 * faceVelocity ** 2
   const equivalentArea = inputs.flowArea
   // Ideal air power P_air = V̇·Δp. Pressure is not fed back into the
   // psychrometrics because the eliminator loss is tiny relative to atmospheric
@@ -301,7 +313,7 @@ export function solveTower(
     inputs.cyclesOfConcentration > 1
   const blowdownToEvaporationRatio = cyclesValid
     ? 1 / (inputs.cyclesOfConcentration - 1)
-    : 0
+    : Number.NaN
 
   const issues: SolveIssue[] = []
   if (!flowAreaValid) {
@@ -382,7 +394,7 @@ export function solveTower(
       dewPoint: tDew,
       vDot,
       flowArea: inputs.flowArea,
-      velocity: eliminatorFaceVelocity,
+      velocity: faceVelocity,
       airMassFlow,
     },
     eliminator,
@@ -402,6 +414,10 @@ export function solveTower(
         airOut: superficialAir,
         waterIn: superficialWater(driftInlet),
         waterOut: superficialWater(driftInlet * massEscaping),
+      },
+      quality: {
+        in: quality(driftInlet),
+        out: quality(driftInlet * massEscaping),
       },
     },
     recovery: {
