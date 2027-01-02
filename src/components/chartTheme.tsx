@@ -37,8 +37,6 @@ export const yLabel = (value: string, offset = 16) => ({
 export const INK = '#16191d'
 export const OKABE = { blue: '#0072B2', orange: '#D55E00', grey: '#8b9199' } as const
 export const RESEARCH_TICK = { fill: INK, fontSize: AXIS_FONT_SIZE }
-/** Ruiz measurement floor, shaded on droplet graphs. */
-export const RUIZ_FLOOR_UM = 25
 export const D_MIN_AXIS = 2
 /** Log-axis props for droplet diameter, 2 µm to d_max. */
 export const logDiameterAxis = (dMaxUm: number) => ({
