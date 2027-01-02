@@ -6,7 +6,6 @@ import Field from './Field'
 import { INPUT_LIMITS } from '../lib/input-limits'
 import CustomPerformanceEditor from './CustomPerformanceEditor'
 import EliminatorPicker from './EliminatorPicker'
-import SuperficialVelocity from './SuperficialVelocity'
 import FanTable from './FanTable'
 
 // The graphs pull in the charting library, so they load only when a stage
@@ -188,7 +187,6 @@ export default function StagePanel({
                   onChange={(next) => onChange({ customPerformance: next })}
                 />
               </EliminatorPicker>
-              {inputs.eliminatorId !== 'custom' && <SuperficialVelocity droplets={r.droplets} />}
             </div>
           </>
         )}
