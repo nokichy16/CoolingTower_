@@ -147,7 +147,8 @@ test('invalid area, velocity, or cycles are reported without negative airflow', 
   ]) {
     const result = solveTower(inputs)
     assert.equal(result.valid, false)
-    if (zeroFlow) assert.equal(result.plume.vDot, 0)
+    if (zeroFlow) assert.ok(Number.isNaN(result.plume.vDot))
+    else assert.ok(Number.isNaN(result.waterBalance.blowdownToEvaporationRatio))
     assert.ok(
       result.issues.some(
         (issue) =>
@@ -232,6 +233,38 @@ test('the sweep loss coefficient equals the full Ruiz evaluation', async () => {
   }
 })
 
+test('results that depend on an invalid velocity are NaN, the others stay', () => {
+  const r = solveTower({ ...DEFAULT_INPUTS, plumeVelocity: 0 })
+  for (const v of [
+    r.plume.velocity, r.plume.vDot, r.plume.airMassFlow, r.droplets.pressureDrop,
+    r.droplets.fanAirPower, r.droplets.massEscaping, r.droplets.driftEscaping,
+    r.droplets.driftCaptured, r.eliminator.reynolds, r.eliminator.pressureCoefficient,
+    r.recovery.mDotCond, r.recovery.qDuty,
+  ]) assert.ok(Number.isNaN(v))
+  assert.ok(Number.isFinite(r.droplets.driftInlet))
+  assert.ok(Number.isFinite(r.plume.rho))
+  assert.ok(Number.isFinite(r.recovery.dOmega))
+  assert.ok(!r.issues.some((i) => i.message.includes('NaN')))
+})
+
+test('an invalid area leaves the eliminator results, which do not use it', () => {
+  const ok = solveTower(DEFAULT_INPUTS)
+  const r = solveTower({ ...DEFAULT_INPUTS, flowArea: 0 })
+  assert.equal(r.droplets.pressureDrop, ok.droplets.pressureDrop)
+  assert.equal(r.droplets.massEscaping, ok.droplets.massEscaping)
+  for (const v of [
+    r.plume.vDot, r.plume.airMassFlow, r.droplets.fanAirPower,
+    r.recovery.mDotCond, r.recovery.qDuty,
+  ]) assert.ok(Number.isNaN(v))
+})
+
+test('a custom Δp and ε do not depend on the velocity', () => {
+  const r = solveTower({ ...DEFAULT_INPUTS, eliminatorId: 'custom', plumeVelocity: 0 })
+  assert.equal(r.droplets.pressureDrop, DEFAULT_INPUTS.customPerformance.pressureDropPa)
+  assert.ok(Number.isFinite(r.droplets.massEscaping))
+  assert.ok(Number.isNaN(r.droplets.fanAirPower))
+})
+
 test('superficial velocity is phase volume flow over the whole area', () => {
   const r = solveTower(DEFAULT_INPUTS)
   const { airIn, airOut, waterIn, waterOut } = r.droplets.superficial
@@ -249,4 +282,17 @@ test('flow quality is gas mass flow over total mass flow', () => {
   closeTo(r.droplets.quality.out, gas / (gas + r.droplets.driftEscaping))
   const wet = solveTower({ ...DEFAULT_INPUTS, circulatingWaterFlow: 2000, inletDriftRate: 5 })
   closeTo(wet.droplets.quality.in, gas / (gas + 100))
+  for (const bad of [{ plumeVelocity: 0 }, { flowArea: 0 }]) {
+    const { quality } = solveTower({ ...DEFAULT_INPUTS, ...bad }).droplets
+    assert.ok(Number.isNaN(quality.in) && Number.isNaN(quality.out))
+  }
+})
+
+test('superficial velocity is NaN when it uses an invalid input', () => {
+  const noVelocity = solveTower({ ...DEFAULT_INPUTS, plumeVelocity: 0 }).droplets.superficial
+  assert.ok(Number.isNaN(noVelocity.airIn) && Number.isNaN(noVelocity.airOut))
+  assert.ok(Number.isNaN(noVelocity.waterOut))
+  assert.ok(Number.isFinite(noVelocity.waterIn))
+  const noArea = solveTower({ ...DEFAULT_INPUTS, flowArea: 0 }).droplets.superficial
+  for (const v of Object.values(noArea)) assert.ok(Number.isNaN(v))
 })

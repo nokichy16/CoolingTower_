@@ -30,5 +30,5 @@ You set the plume state that leaves the fill: temperature, humidity, pressure, f
 ## Notes
 
 - The calculation boundary is the plume state that you prescribe at the fill exit. The app does not predict it.
-- If $v$ is not valid, the face velocity is 0 and the eliminator model uses $10^{-6}$ m/s.
+- If $v$ or $A$ is not valid, each result that uses it is invalid and the screen shows "invalid". Other results stay.
 - The $\dot m_\mathrm{da}$ slider in the app uses the velocity formula to set $v$.
