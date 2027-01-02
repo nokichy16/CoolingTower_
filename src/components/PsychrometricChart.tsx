@@ -196,7 +196,7 @@ const Background = memo(
           textAnchor="middle"
           transform={`rotate(90 ${right + 58} ${(PAD.top + bottom) / 2})`}
         >
-          Humidity ratio W (g/kg da)
+          Humidity ratio ω (g/kg da)
         </text>
 
         <clipPath id="psychro-plot-area">
