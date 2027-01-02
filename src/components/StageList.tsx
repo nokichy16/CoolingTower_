@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import type { TowerResults } from '../lib/model'
 import { STAGE_IDS, STAGE_META, type StageId } from '../lib/stages'
-import { fmt } from '../lib/format'
+import { fmt, INVALID } from '../lib/format'
 import { STAGE_KEY_OUTPUTS, stageSubtitle, stageValues } from '../lib/stage-outputs'
 import { STAGE_LABEL } from './StagePanel'
 
@@ -47,6 +47,9 @@ export default function StageList({
             <span className="sl-values">
               {STAGE_KEY_OUTPUTS[id].map((k) => {
                 const v = values[k]
+                // air with no vapour has no dew point; that is not invalid
+                const text =
+                  k === 'tdew' && Number.isNaN(v.value) ? '—' : fmt(v.value, v.digits)
                 return (
                   <span className="sl-value" key={k}>
                     <span className="sl-label">
@@ -59,8 +62,8 @@ export default function StageList({
                       )}
                     </span>
                     <span className="cv">
-                      <strong>{Number.isFinite(v.value) ? fmt(v.value, v.digits) : '—'}</strong>
-                      {v.unit && <small>{v.unit}</small>}
+                      <strong>{text}</strong>
+                      {v.unit && text !== INVALID && <small>{v.unit}</small>}
                     </span>
                   </span>
                 )

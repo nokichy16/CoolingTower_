@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import SymbolText from './SymbolText'
 
+import { INVALID } from '../lib/format'
+
 interface FieldProps {
   label: string
   sym?: string
@@ -74,6 +76,7 @@ export default function Field({
             max={max}
             step={step}
             value={draft}
+            placeholder={Number.isNaN(value) ? INVALID : undefined}
             onChange={(e) => {
               const raw = e.target.value
               const next = Number(raw)
@@ -106,7 +109,7 @@ export default function Field({
         min={min}
         max={max}
         step={step}
-        value={value}
+        value={Number.isNaN(value) ? min : value}
         onChange={(e) => onChange(parseFloat(e.target.value))}
       />
     </label>

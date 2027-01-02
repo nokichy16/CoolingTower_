@@ -58,7 +58,7 @@ function FanChart({
   const shown = view === 'all' ? IDS : [view]
   const dotId = view === 'all' ? selected : view
   // Axis covers 0.5–6 m/s, extended to include the current velocity.
-  const rawMax = Math.max(6, velocity * 1.15)
+  const rawMax = Math.max(6, (velocity || 0) * 1.15)
   const tickStep = rawMax <= 6 ? 1 : rawMax <= 15 ? 2 : rawMax <= 40 ? 5 : 10
   const uMax = Math.ceil(rawMax / tickStep) * tickStep
   const xTicks = Array.from({ length: uMax / tickStep }, (_, i) => (i + 1) * tickStep)
@@ -107,6 +107,9 @@ function FanChart({
       <h3 className="input-group-title" id="fan-chart-title">
         Ideal fan air power{view === 'all' ? ', eliminators A–F and custom' : ` · ${selectionName(view)}`}
       </h3>
+      {!(flowArea > 0) ? (
+        <p className="stage-note">Fan air power: invalid.</p>
+      ) : (
       <div className="chart-box">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 14, right: 58, bottom: 8, left: 0 }}>
@@ -168,6 +171,7 @@ function FanChart({
         </LineChart>
       </ResponsiveContainer>
       </div>
+      )}
       <p className="card-note">
         No inputs here: velocity is from stage 1, the eliminator from stage 2.
         P = A·u·Δp, Δp = Kp(Re)·½ρu² (Ruiz et al., 2019). Ideal air power for
