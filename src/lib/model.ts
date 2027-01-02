@@ -137,6 +137,11 @@ export interface TowerResults {
       waterIn: number
       waterOut: number
     }
+    /**
+     * Flow quality x = ṁ_G / (ṁ_G + ṁ_L): moist-air mass flow over total mass
+     * flow, at the eliminator inlet and outlet. Liquid is drift water only.
+     */
+    quality: { in: number; out: number }
   }
   recovery: {
     t: number // °C recovery outlet / coil target
@@ -172,27 +177,41 @@ export function velocityFromDryAirMassFlow(
   return (dryAirMassFlow * (1 + omega)) / (rho * flowArea)
 }
 
-export function solveTower(inputs: TowerInputs): TowerResults {
-  const omegaPl = humidityRatio(
+/**
+ * Moist-air state of the plume. It depends only on plume temperature, RH and
+ * pressure, so it is the same for every eliminator.
+ */
+export function plumeAirState(
+  inputs: Pick<TowerInputs, 'plumeTemperature' | 'plumeRh' | 'pressure'>,
+): Pick<PlumeState, 'omega' | 'h' | 'rho' | 'dewPoint'> {
+  const omega = humidityRatio(
     inputs.plumeTemperature,
     inputs.plumeRh,
     inputs.pressure,
   )
-  const hPl = enthalpy(inputs.plumeTemperature, omegaPl)
-  const rhoPl = density(inputs.plumeTemperature, omegaPl, inputs.pressure)
-  const tDew = dewPoint(omegaPl, inputs.pressure)
+  return {
+    omega,
+    h: enthalpy(inputs.plumeTemperature, omega),
+    rho: density(inputs.plumeTemperature, omega, inputs.pressure),
+    dewPoint: dewPoint(omega, inputs.pressure),
+  }
+}
+
+/** `air` must be the plume state of these inputs; pass it to reuse it. */
+export function solveTower(
+  inputs: TowerInputs,
+  air = plumeAirState(inputs),
+): TowerResults {
+  const { omega: omegaPl, h: hPl, rho: rhoPl, dewPoint: tDew } = air
   const flowAreaValid = Number.isFinite(inputs.flowArea) && inputs.flowArea > 0
   const velocityValid =
     Number.isFinite(inputs.plumeVelocity) && inputs.plumeVelocity > 0
-  const eliminatorFaceVelocity = velocityValid ? inputs.plumeVelocity : 0
-  const evaluationVelocity = velocityValid ? inputs.plumeVelocity : 1e-6
-  const vDot = (flowAreaValid ? inputs.flowArea : 0) * eliminatorFaceVelocity
-  const airMassFlow = dryAirMassFlowFromVelocity(
-    rhoPl,
-    flowAreaValid ? inputs.flowArea : 0,
-    eliminatorFaceVelocity,
-    omegaPl,
-  )
+  // An invalid input is NaN here, so every result that depends on it is NaN
+  // and shows as "invalid". Results that do not depend on it keep their value.
+  const faceVelocity = velocityValid ? inputs.plumeVelocity : Number.NaN
+  const area = flowAreaValid ? inputs.flowArea : Number.NaN
+  const vDot = area * faceVelocity
+  const airMassFlow = dryAirMassFlowFromVelocity(rhoPl, area, faceVelocity, omegaPl)
 
   const distribution = distributionParams(inputs)
   // Pressure loss depends only on Reynolds; the representative droplet size
@@ -205,13 +224,13 @@ export function solveTower(inputs: TowerInputs): TowerResults {
   const eliminator: RuizEliminatorResult = isCustom
     ? {
         spec: eliminatorSpec,
-        velocity: evaluationVelocity,
+        velocity: faceVelocity,
         dynamicViscosity,
         reynolds: Number.NaN,
         stokes: Number.NaN,
         // Equivalent loss coefficient of the chosen Δp at this velocity
         pressureCoefficient:
-          customDp / (0.5 * rhoPl * evaluationVelocity ** 2),
+          customDp / (0.5 * rhoPl * faceVelocity ** 2),
         collectionEfficiency: customEfficiency(distribution.dMedUm, custom),
         pressureRangeIssues: [],
         collectionRangeIssues: [],
@@ -221,17 +240,25 @@ export function solveTower(inputs: TowerInputs): TowerResults {
     : evaluateRuizEliminator(
         eliminatorSpec,
         rhoPl,
-        evaluationVelocity,
+        faceVelocity,
         inputs.plumeTemperature,
         distribution.dMedUm,
       )
+  // Without a velocity there is no Re or St to check against the Ruiz range.
+  if (!velocityValid) {
+    const known = (issue: string) => !issue.includes('NaN')
+    eliminator.pressureRangeIssues = eliminator.pressureRangeIssues.filter(known)
+    eliminator.collectionRangeIssues = eliminator.collectionRangeIssues.filter(known)
+    eliminator.pressureSupported = eliminator.pressureRangeIssues.length === 0
+    eliminator.collectionSupported = eliminator.collectionRangeIssues.length === 0
+  }
   // Grade efficiency: every size is partly captured, by ε(d).
   const efficiency = (d: number) =>
     isCustom
       ? customEfficiency(d, custom)
       : collectionEfficiency(
           eliminatorSpec,
-          stokesNumber(eliminatorSpec, evaluationVelocity, dynamicViscosity, d),
+          stokesNumber(eliminatorSpec, faceVelocity, dynamicViscosity, d),
         )
   const split = efficiencySplit(distribution, efficiency)
   const massEscaping = split.escaping
@@ -243,15 +270,17 @@ export function solveTower(inputs: TowerInputs): TowerResults {
     (Math.max(0, inputs.inletDriftRate) / 100)
   // Superficial velocities j = Q / A. The air state and A do not change across
   // the eliminator in this model, so j_g is the same at inlet and outlet.
-  const superficialAir = flowAreaValid ? vDot / inputs.flowArea : 0
-  const superficialWater = (massFlow: number) =>
-    flowAreaValid ? massFlow / (WATER_DENSITY * inputs.flowArea) : 0
+  const superficialAir = vDot / area
+  const superficialWater = (massFlow: number) => massFlow / (WATER_DENSITY * area)
+  // Flow quality x = ṁ_G / (ṁ_G + ṁ_L). The gas is moist air (vapour included).
+  // An invalid velocity or area makes ṁ_G, and so x, NaN.
+  const gasMassFlow = rhoPl * vDot
+  const quality = (liquid: number) => gasMassFlow / (gasMassFlow + liquid)
   const collectionRangeIssues = eliminator.collectionRangeIssues
-  const pressureDrop = !velocityValid
-    ? 0
-    : isCustom
-      ? customDp
-      : eliminator.pressureCoefficient * 0.5 * rhoPl * eliminatorFaceVelocity ** 2
+  // A custom Δp is set directly, so it does not depend on the velocity.
+  const pressureDrop = isCustom
+    ? customDp
+    : eliminator.pressureCoefficient * 0.5 * rhoPl * faceVelocity ** 2
   const equivalentArea = inputs.flowArea
   // Ideal air power P_air = V̇·Δp. Pressure is not fed back into the
   // psychrometrics because the eliminator loss is tiny relative to atmospheric
@@ -284,7 +313,7 @@ export function solveTower(inputs: TowerInputs): TowerResults {
     inputs.cyclesOfConcentration > 1
   const blowdownToEvaporationRatio = cyclesValid
     ? 1 / (inputs.cyclesOfConcentration - 1)
-    : 0
+    : Number.NaN
 
   const issues: SolveIssue[] = []
   if (!flowAreaValid) {
@@ -365,7 +394,7 @@ export function solveTower(inputs: TowerInputs): TowerResults {
       dewPoint: tDew,
       vDot,
       flowArea: inputs.flowArea,
-      velocity: eliminatorFaceVelocity,
+      velocity: faceVelocity,
       airMassFlow,
     },
     eliminator,
@@ -385,6 +414,10 @@ export function solveTower(inputs: TowerInputs): TowerResults {
         airOut: superficialAir,
         waterIn: superficialWater(driftInlet),
         waterOut: superficialWater(driftInlet * massEscaping),
+      },
+      quality: {
+        in: quality(driftInlet),
+        out: quality(driftInlet * massEscaping),
       },
     },
     recovery: {
@@ -415,13 +448,17 @@ export interface EliminatorComparisonRow {
   driftCaptured: number // kg/s
 }
 
-/** The full model run once per eliminator, with only the eliminator changed. */
+/**
+ * The model run once per eliminator, with only the eliminator changed. The
+ * plume state is calculated once and used for all of them.
+ */
 export function compareEliminators(
   inputs: TowerInputs,
   ids: readonly SelectionId[],
 ): EliminatorComparisonRow[] {
+  const air = plumeAirState(inputs)
   return ids.map((id) => {
-    const r = solveTower({ ...inputs, eliminatorId: id })
+    const r = solveTower({ ...inputs, eliminatorId: id }, air)
     return {
       id,
       type: r.eliminator.spec.type,

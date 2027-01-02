@@ -30,5 +30,5 @@ The eliminator catches part of the droplets of each size. The app finds this cap
 ## Notes
 
 - The app finds $\varepsilon$ at the middle of each of 600 equal size bands from 0 to $d_\mathrm{max}$.
-- If $v$ is not valid, $\Delta p$ is 0, and the capture fraction uses $v = 10^{-6}$ m/s.
+- If $v$ is not valid, the Ruiz $\Delta p$ and capture fraction are invalid. A custom $\Delta p$ and $\varepsilon$ do not use $v$ and stay.
 - The drift that enters and the droplet size spread are assumptions, not measurements.
