@@ -36,21 +36,10 @@ const U_MIN = 0.5
 const STEPS = 120
 
 /**
- * Ideal fan air power against face velocity for all Ruiz eliminators A–F,
- * P = A·u·Δp with Δp = Kp(Re)·½ρu², at the current plume state. The selected
- * eliminator is drawn bold. The table under the graph is its legend and
- * filter: "All" shows every line, a selected row shows that line alone.
+ * Curves, axis range and current point of the fan graph. The SVG chart and
+ * the canvas test chart both use it, so both draw the same numbers.
  */
-function FanChart({
-  r,
-  inputs,
-  showAll,
-}: {
-  r: TowerResults
-  inputs: TowerInputs
-  /** true: every eliminator; false: the selected eliminator only */
-  showAll: boolean
-}) {
+export function useFanCurves(r: TowerResults, inputs: TowerInputs, showAll: boolean) {
   const { rho, t, flowArea, velocity } = r.plume
   const customDp = customPressureDrop(inputs.customPerformance)
   const selected = r.eliminator.spec.id
@@ -85,6 +74,28 @@ function FanChart({
   }, [rho, t, flowArea, customDp, uMin, uMax])
   // Outside the memo: selecting an eliminator moves the dot, not the curves.
   const dotPower = powerAt(dotId, velocity)
+
+  return { velocity, selected, view, shown, uMin, uMax, xTicks, data, dotPower }
+}
+
+/**
+ * Ideal fan air power against face velocity for all Ruiz eliminators A–F,
+ * P = A·u·Δp with Δp = Kp(Re)·½ρu², at the current plume state. The selected
+ * eliminator is drawn bold. The table under the graph is its legend and
+ * filter: "All" shows every line, a selected row shows that line alone.
+ */
+function FanChart({
+  r,
+  inputs,
+  showAll,
+}: {
+  r: TowerResults
+  inputs: TowerInputs
+  /** true: every eliminator; false: the selected eliminator only */
+  showAll: boolean
+}) {
+  const { velocity, selected, view, shown, uMin, uMax, xTicks, data, dotPower } =
+    useFanCurves(r, inputs, showAll)
 
   // End labels: spread names that would overlap (at least 14 px apart; the scale here is set low so short plots are safe).
   const labelShift = useMemo(() => {
