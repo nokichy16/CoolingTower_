@@ -47,11 +47,11 @@ GitHub repository: <https://github.com/nokichy16/CoolingTower_>
 The plume state is prescribed instead of predicted from the water side. The
 current source uses:
 
-- plume temperature, `T4`
-- plume relative humidity, `RH4`
+- plume temperature, `T_pl`
+- plume relative humidity, `RH_pl`
 - atmospheric pressure, `P`
 - full-face flow area, `A`
-- plume velocity after the fill, `u4`
+- plume velocity after the fill, `u_pl`
 
 Psychrometric functions calculate humidity ratio, enthalpy, moist-air density,
 dew point, and the saturated recovery outlet.
@@ -218,8 +218,8 @@ derived moist volumetric flow from dry-air mass flow and then reported an
 implied area:
 
 ```text
-V_dot = m_a * (1 + omega4) / rho4
-A_implied = V_dot / u4
+V_dot = m_a * (1 + omegaPl) / rhoPl
+A_implied = V_dot / u_pl
 ```
 
 This differed from the coordinated area-and-velocity direction. That version

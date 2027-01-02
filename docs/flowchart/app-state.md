@@ -17,7 +17,7 @@ The app keeps all inputs in one place. It solves the tower again on every change
 | Edits to the inputs | mixed | user |
 | Scenario menu choice and CSV file to load | — | user |
 | Selected stage | — | user |
-| Air density $\rho_4$, humidity ratio $\omega_4$ | kg/m³, kg/kg | [1A · Plume state and flow basis](1a-plume-and-flow.md) |
+| Air density $\rho_{\mathrm{pl}}$, humidity ratio $\omega_{\mathrm{pl}}$ | kg/m³, kg/kg | [1A · Plume state and flow basis](1a-plume-and-flow.md) |
 
 ## Outputs
 

@@ -91,7 +91,7 @@ export default function StagePanel({
             </h3>
             <Field
               label="Plume temperature"
-              sym="T₄"
+              sym="T_pl"
               unit="°C"
               value={inputs.plumeTemperature}
               {...INPUT_LIMITS.plumeTemperature}
@@ -100,7 +100,7 @@ export default function StagePanel({
             />
             <Field
               label="Relative humidity"
-              sym="RH₄"
+              sym="RH_pl"
               unit="%"
               value={inputs.plumeRh}
               {...INPUT_LIMITS.plumeRh}
@@ -136,7 +136,7 @@ export default function StagePanel({
             />
             <Field
               label="Superficial air velocity"
-              sym="u₄"
+              sym="u_pl"
               unit="m/s"
               value={inputs.plumeVelocity}
               {...INPUT_LIMITS.plumeVelocity}

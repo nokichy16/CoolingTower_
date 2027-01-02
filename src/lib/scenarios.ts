@@ -56,11 +56,11 @@ function numberRow(
 }
 
 const INPUT_ROWS: InputRow[] = [
-  numberRow('Plume temperature T₄ (°C)', (i) => i.plumeTemperature, (i, v) => { i.plumeTemperature = v }, INPUT_LIMITS.plumeTemperature),
-  numberRow('Relative humidity RH₄ (%)', (i) => i.plumeRh, (i, v) => { i.plumeRh = v }, INPUT_LIMITS.plumeRh),
+  numberRow('Plume temperature T_pl (°C)', (i) => i.plumeTemperature, (i, v) => { i.plumeTemperature = v }, INPUT_LIMITS.plumeTemperature),
+  numberRow('Relative humidity RH_pl (%)', (i) => i.plumeRh, (i, v) => { i.plumeRh = v }, INPUT_LIMITS.plumeRh),
   numberRow('Pressure P (Pa)', (i) => i.pressure, (i, v) => { i.pressure = v }, INPUT_LIMITS.pressure),
   numberRow('Flow area A (m²)', (i) => i.flowArea, (i, v) => { i.flowArea = v }, INPUT_LIMITS.flowArea),
-  numberRow('Velocity u₄ (m/s)', (i) => i.plumeVelocity, (i, v) => { i.plumeVelocity = v }, INPUT_LIMITS.plumeVelocity),
+  numberRow('Velocity u_pl (m/s)', (i) => i.plumeVelocity, (i, v) => { i.plumeVelocity = v }, INPUT_LIMITS.plumeVelocity),
   numberRow('Circulating water ṁ_circ (kg/s)', (i) => i.circulatingWaterFlow, (i, v) => { i.circulatingWaterFlow = v }, INPUT_LIMITS.circulatingWaterFlow),
   numberRow('Inlet drift rate D_in (%)', (i) => i.inletDriftRate, (i, v) => { i.inletDriftRate = v }, INPUT_LIMITS.inletDriftRate),
   numberRow('Mean diameter E (µm)', (i) => i.dropletMean, (i, v) => { i.dropletMean = v }, INPUT_LIMITS.dropletMean),
@@ -100,9 +100,9 @@ const sigFig = (v: number, k = 4) => (Number.isFinite(v) ? String(Number(v.toPre
 const RESULT_ROWS: Array<[label: string, text: (r: TowerResults) => string]> = [
   ['Saturation pressure (Pa)', (r) => fixed(r.plume.pSat, 0)],
   ['Vapour pressure (Pa)', (r) => fixed(r.plume.pv, 0)],
-  ['Humidity ratio ω₄ (kg/kg da)', (r) => sigFig(r.plume.omega)],
+  ['Humidity ratio ω_pl (kg/kg da)', (r) => sigFig(r.plume.omega)],
   ['Dew point (°C)', (r) => fixed(r.plume.dewPoint, 1)],
-  ['Enthalpy h₄ (kJ/kg da)', (r) => fixed(r.plume.h, 1)],
+  ['Enthalpy h_pl (kJ/kg da)', (r) => fixed(r.plume.h, 1)],
   ['Density ρ (kg/m³)', (r) => fixed(r.plume.rho, 3)],
   ['Volume flow V̇ (m³/s)', (r) => fixed(r.plume.vDot, 1)],
   ['Dry-air mass flow ṁ_da (kg/s)', (r) => fixed(r.plume.airMassFlow, 1)],
@@ -116,7 +116,7 @@ const RESULT_ROWS: Array<[label: string, text: (r: TowerResults) => string]> = [
   ['Drift escaping (kg/s)', (r) => sigFig(r.droplets.driftEscaping, 3)],
   ['Drift captured (kg/s)', (r) => sigFig(r.droplets.driftCaptured, 3)],
   ['Ideal air power (kW)', (r) => fixed(r.droplets.fanAirPower, 2)],
-  ['Outlet T₅ (°C)', (r) => fixed(r.recovery.t, 1)],
+  ['Outlet T_rec (°C)', (r) => fixed(r.recovery.t, 1)],
   ['Humidity condensed Δω (kg/kg da)', (r) => sigFig(r.recovery.dOmega)],
   ['Enthalpy removed Δh (kJ/kg da)', (r) => fixed(r.recovery.dH, 1)],
   ['Water recovered (kg/s)', (r) => fixed(r.recovery.mDotCond, 3)],
@@ -210,7 +210,8 @@ export function parseScenarioCsv(text: string): { inputs: TowerInputs; notes: st
   )
   for (const row of ordered) {
     if (row.customOnly && inputs.eliminatorId !== 'custom') continue
-    const raw = values.get(labelKey(row.label))
+    // Files saved before the names changed hold T₄, RH₄ and u₄, not T_pl, RH_pl and u_pl.
+    const raw = values.get(labelKey(row.label)) ?? values.get(labelKey(row.label.replace('_pl', '')))
     if (raw === undefined) {
       notes.push(`Not in the file, default used: ${row.label}`)
     } else {

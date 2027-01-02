@@ -15,7 +15,7 @@ The Ruiz correlations give the pressure loss coefficient $K_p$ from the Reynolds
 | Value | Unit | From |
 |---|---|---|
 | Eliminator choice | - | user |
-| Air density $\rho_4$, face velocity $v$, air temperature $T$ | kg/m³, m/s, °C | [1A · Plume state and flow basis](1a-plume-and-flow.md) |
+| Air density $\rho_{\mathrm{pl}}$, face velocity $v$, air temperature $T$ | kg/m³, m/s, °C | [1A · Plume state and flow basis](1a-plume-and-flow.md) |
 | Droplet diameter $d$ | µm | [1B · Inlet drift droplets](1b-inlet-droplets.md) |
 
 ## Outputs

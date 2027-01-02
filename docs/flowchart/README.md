@@ -28,7 +28,7 @@ You set the plume, the drift and the recovery inputs. Stage 1A finds the state o
 
 | Value | Unit | From |
 |---|---|---|
-| Plume temperature $T_4$, relative humidity $\mathrm{RH}_4$, pressure $P$, flow area $A$, plume velocity $u_4$ | °C, %, Pa, m², m/s | user |
+| Plume temperature $T_{\mathrm{pl}}$, relative humidity $\mathrm{RH}_{\mathrm{pl}}$, pressure $P$, flow area $A$, plume velocity $u_{\mathrm{pl}}$ | °C, %, Pa, m², m/s | user |
 | Circulating water flow $\dot m_\mathrm{circ}$, drift that enters $D_\mathrm{in}$, mean droplet size $E$, spread $\sigma$, largest droplet $d_\mathrm{max}$ | kg/s, %, µm, —, µm | user |
 | Eliminator A–F or custom | — | user |
 | Cooling below the dew point $\Delta T_\mathrm{dew}$, cycles of concentration $\mathrm{CoC}$ | °C, — | user |

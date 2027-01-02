@@ -27,4 +27,4 @@ The app turns the solved results into named numbers for each stage. The stage li
 
 - This section only formats values from the solver. It calculates no new physics.
 - A formula text with no TeX entry stays as plain text.
-- The air arrows in the drawing do not move faster above $u_4 = 10$ m/s.
+- The air arrows in the drawing do not move faster above $u_{\mathrm{pl}} = 10$ m/s.
