@@ -451,12 +451,10 @@ value, but they can drift. The same applies to the custom ε size list, which
   and `ρ` is shown with 1.608 while the code uses 1.6078. Display rounding
   only.
 
-### 12. Duplicate rows for the custom eliminator
+### 12. Duplicate rows for the custom eliminator — fixed
 
-With Custom selected, the calculated-values table shows "Set pressure drop Δp"
-as an input row and "Pressure drop Δp" as a result row with the same number,
-plus a "Type" row whose value is the word "custom" and whose formula slot
-holds "Δp and ε set directly". Removing these is an idea not started.
+With Custom selected, the calculated-values table no longer shows the "Type"
+row or a second "Pressure drop Δp" row. "Set pressure drop Δp" remains.
 
 ### 13. Dead and test-only code
 
