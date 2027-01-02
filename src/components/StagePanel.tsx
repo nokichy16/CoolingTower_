@@ -14,12 +14,7 @@ import FanTable from './FanTable'
 const DropletDistribution = lazy(() => import('./DropletDistribution'))
 const EliminatorOutput = lazy(() => import('./EliminatorOutput'))
 const EliminatorCount = lazy(() => import('./EliminatorCount'))
-// Test: add ?chart=canvas to the address to draw the fan graph on a canvas.
-const FanChart = lazy(() =>
-  new URLSearchParams(window.location.search).get('chart') === 'canvas'
-    ? import('./FanChartCanvas')
-    : import('./FanChart'),
-)
+const FanChart = lazy(() => import('./FanChart'))
 const PsychrometricChart = lazy(() => import('./PsychrometricChart'))
 
 /** Short stage labels used on the toggles: the inlet has two parts. */
