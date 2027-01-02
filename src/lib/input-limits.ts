@@ -13,7 +13,7 @@ export const INPUT_LIMITS = {
   plumeRh: { min: 5, max: 100 }, // %
   pressure: { min: 80_000, max: 105_000 }, // Pa (the field shows kPa)
   flowArea: { min: 5, max: 250 }, // m²
-  plumeVelocity: { min: 1, max: 100 }, // m/s
+  plumeVelocity: { min: 0.1, max: 100 }, // m/s
   circulatingWaterFlow: { min: 1, max: 2000 }, // kg/s
   inletDriftRate: { min: 0, max: 5 }, // %
   dropletMean: { min: 2, max: 300 }, // µm

@@ -66,8 +66,8 @@ test('parsing ignores unknown rows and accepts any row order', () => {
 
 test('a missing input row keeps the default and gives a note', () => {
   const text = baseCsv.replace(/Pressure P \(Pa\),101300\r\n/, '').replace(
-    'Plume temperature T₄ (°C),40',
-    'Plume temperature T₄ (°C),35',
+    'Plume temperature T_pl (°C),40',
+    'Plume temperature T_pl (°C),35',
   )
   const parsed = parseScenarioCsv(text)
   assert.equal(parsed.inputs.plumeTemperature, 35)
@@ -151,11 +151,11 @@ test('a semicolon file with decimal commas loads', () => {
 test('a value outside the field range keeps the default and gives a note', () => {
   const custom = scenarioToCsv(solveTower(customInputs))
   const cases = [
-    [baseCsv, 'Plume temperature T₄ (°C),40', '120', (i) => i.plumeTemperature],
-    [baseCsv, 'Relative humidity RH₄ (%),95', '150', (i) => i.plumeRh],
+    [baseCsv, 'Plume temperature T_pl (°C),40', '120', (i) => i.plumeTemperature],
+    [baseCsv, 'Relative humidity RH_pl (%),95', '150', (i) => i.plumeRh],
     [baseCsv, 'Pressure P (Pa),101300', '101.3', (i) => i.pressure],
     [baseCsv, 'Flow area A (m²),46.55', '-1', (i) => i.flowArea],
-    [baseCsv, 'Velocity u₄ (m/s),3', '0', (i) => i.plumeVelocity],
+    [baseCsv, 'Velocity u_pl (m/s),3', '0', (i) => i.plumeVelocity],
     [baseCsv, 'Cycles of concentration CoC,6', '1', (i) => i.cyclesOfConcentration],
     [custom, 'Custom ε at 300 µm (%),100', '101', (i) => i.customPerformance.efficiencyPct[9]],
   ]
@@ -187,5 +187,17 @@ test('values at the ends of the ranges load', () => {
     const parsed = parseScenarioCsv(scenarioToCsv(solveTower(inputs)))
     assert.deepEqual(parsed.notes, [])
     assert.deepEqual(parsed.inputs, inputs)
+  }
+})
+
+test('a file saved with the old names T₄, RH₄ and u₄ still loads', () => {
+  const old = readFileSync(new URL('./fixtures/scenario-old-names.csv', import.meta.url), 'utf8')
+    .replace('Plume temperature T₄ (°C),40', 'Plume temperature T₄ (°C),35')
+    .replace('Relative humidity RH₄ (%),95', 'Relative humidity RH₄ (%),90')
+    .replace('Velocity u₄ (m/s),3', 'Velocity u₄ (m/s),5')
+  for (const text of [old, old.replace(/^﻿/, '').replace(/[^\x00-\x7F]/g, '?')]) {
+    const parsed = parseScenarioCsv(text)
+    assert.deepEqual(parsed.inputs, { ...DEFAULT_INPUTS, plumeTemperature: 35, plumeRh: 90, plumeVelocity: 5 })
+    assert.deepEqual(parsed.notes, [])
   }
 })

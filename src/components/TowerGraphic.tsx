@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { TowerResults } from '../lib/model'
 import { STAGE_META, type StageId } from '../lib/stages'
-import { fmt } from '../lib/format'
+import { fmt, withUnit } from '../lib/format'
 import { selectOnKey } from './selectOnKey'
 
 function clamp(value: number, min: number, max: number) {
@@ -100,19 +100,19 @@ export default function TowerGraphic({
     },
     droplets: {
       name: 'Drift eliminator',
-      reading: `Escaping ${fmt(100 * r.droplets.massEscaping, 1)} %`,
+      reading: `Escaping ${withUnit(100 * r.droplets.massEscaping, 1, '%')}`,
       control: 'droplets',
       accent: STAGE_META.droplets.accent,
     },
     fan: {
       name: 'Fan',
-      reading: `Air power ${fmt(r.droplets.fanAirPower, 1)} kW`,
+      reading: `Air power ${withUnit(r.droplets.fanAirPower, 1, 'kW')}`,
       control: 'fan',
       accent: STAGE_META.fan.accent,
     },
     recovery: {
       name: 'Recovery',
-      reading: `Water ${fmt(r.recovery.mDotCond, 2)} kg/s`,
+      reading: `Water ${withUnit(r.recovery.mDotCond, 2, 'kg/s')}`,
       control: 'recovery',
       accent: STAGE_META.recovery.accent,
     },
@@ -123,7 +123,7 @@ export default function TowerGraphic({
     onSelect(info[id].control)
   }
 
-  const airIntensity = clamp(r.plume.velocity / 10, 0.12, 1)
+  const airIntensity = clamp((r.plume.velocity || 0) / 10, 0.12, 1)
   const style = {
     '--air-speed': `${(3.2 - airIntensity * 1.8).toFixed(2)}s`,
   } as CSSProperties

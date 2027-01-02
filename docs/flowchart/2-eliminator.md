@@ -15,7 +15,7 @@ The eliminator catches part of the droplets of each size. The app finds this cap
 | Value | Unit | From |
 |---|---|---|
 | Eliminator, circulating water flow $\dot m_\mathrm{circ}$, drift that enters | —, kg/s, % | user |
-| Air density $\rho_4$, temperature $T_4$, face velocity $v$ | kg/m³, °C, m/s | [1A · Plume state and flow basis](1a-plume-and-flow.md) |
+| Air density $\rho_{\mathrm{pl}}$, temperature $T_{\mathrm{pl}}$, face velocity $v$ | kg/m³, °C, m/s | [1A · Plume state and flow basis](1a-plume-and-flow.md) |
 | Droplet size spread $F(d)$, largest size $d_\mathrm{max}$ | —, µm | [1B · Inlet drift droplets](1b-inlet-droplets.md) |
 | Ruiz capture $\varepsilon(\mathrm{St})$, Stokes number $\mathrm{St}$, loss coefficient $K_p$ | — | [Eliminator correlations](correlations.md) |
 
@@ -30,5 +30,5 @@ The eliminator catches part of the droplets of each size. The app finds this cap
 ## Notes
 
 - The app finds $\varepsilon$ at the middle of each of 600 equal size bands from 0 to $d_\mathrm{max}$.
-- If $v$ is not valid, $\Delta p$ is 0, and the capture fraction uses $v = 10^{-6}$ m/s.
+- If $v$ is not valid, the Ruiz $\Delta p$ and capture fraction are invalid. A custom $\Delta p$ and $\varepsilon$ do not use $v$ and stay.
 - The drift that enters and the droplet size spread are assumptions, not measurements.

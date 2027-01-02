@@ -7,7 +7,7 @@
  * psychrometric primitives are swapped for this project's shared
  * `psychrometrics` module, which works in Pa rather than kPa.
  *
- * State 1 is the prescribed exhaust plume. State 2 is the recovery outlet,
+ * The plume point is the prescribed exhaust plume. The recovery point is the recovery outlet,
  * which this model always treats as saturated — so the process path ends on
  * the 100 % RH curve rather than at a user-set outlet humidity.
  */
@@ -52,8 +52,8 @@ export interface PsychrometricChartData {
   maxT: number
   yMin: number
   yMax: number
-  state1: StatePoint
-  state2: StatePoint
+  plume: StatePoint
+  recovery: StatePoint
   /** g water condensed per kg dry air. */
   condensedGrams: number
   /** kJ removed per kg dry air. */
@@ -91,31 +91,64 @@ function lastVisible(values: (number | null)[]): number {
   return last
 }
 
-export function buildPsychrometricChart(
-  r: TowerResults,
-): PsychrometricChartData {
-  const p = r.inputs.pressure
+/** The values the chart is built from. No other result can change it. */
+export interface ChartInputs {
+  pressure: number // Pa
+  t: number // plume: °C
+  rh: number // %
+  omega: number // kg/kg da
+  h: number // kJ/kg da
+  dewPoint: number // °C
+  outletT: number // recovery outlet: °C
+  outletOmega: number // kg/kg da
+  outletH: number // kJ/kg da
+  dOmega: number // kg/kg da
+  dH: number // kJ/kg da
+  feasible: boolean
+}
 
-  const state1: StatePoint = {
-    t: r.plume.t,
-    w: r.plume.omega * 1000,
-    rh: r.plume.rh,
-    h: r.plume.h,
+export function chartInputs({ inputs, plume, recovery }: TowerResults): ChartInputs {
+  return {
+    pressure: inputs.pressure,
+    t: plume.t,
+    rh: plume.rh,
+    omega: plume.omega,
+    h: plume.h,
+    dewPoint: plume.dewPoint,
+    outletT: recovery.t,
+    outletOmega: recovery.omega,
+    outletH: recovery.h,
+    dOmega: recovery.dOmega,
+    dH: recovery.dH,
+    feasible: recovery.feasible,
   }
-  const state2: StatePoint = {
-    t: r.recovery.t,
-    w: r.recovery.omega * 1000,
+}
+
+export function buildPsychrometricChart(
+  r: ChartInputs,
+): PsychrometricChartData {
+  const p = r.pressure
+
+  const plume: StatePoint = {
+    t: r.t,
+    w: r.omega * 1000,
+    rh: r.rh,
+    h: r.h,
+  }
+  const recovery: StatePoint = {
+    t: r.outletT,
+    w: r.outletOmega * 1000,
     rh: 100,
-    h: r.recovery.h,
+    h: r.outletH,
   }
 
   // Axis window — same padding rules as the original chart.
-  let minT = Math.max(-20, Math.floor((Math.min(state1.t, state2.t) - 7) / 2.5) * 2.5)
-  let maxT = Math.min(100, Math.ceil((Math.max(state1.t, state2.t) + 9) / 2.5) * 2.5)
+  let minT = Math.max(-20, Math.floor((Math.min(plume.t, recovery.t) - 7) / 2.5) * 2.5)
+  let maxT = Math.min(100, Math.ceil((Math.max(plume.t, recovery.t) + 9) / 2.5) * 2.5)
   if (maxT - minT < 18) maxT = Math.min(100, minT + 18)
   if (maxT <= minT) maxT = minT + 18
 
-  const maxStateW = Math.max(state1.w, state2.w)
+  const maxStateW = Math.max(plume.w, recovery.w)
   // Classic chart layout: humidity ratio from zero.
   const yMin = 0
   const yMax = Math.max(8, Math.ceil((maxStateW * 1.35) / 5) * 5)
@@ -188,14 +221,14 @@ export function buildPsychrometricChart(
 
   // Sensible cooling at constant W from the plume to its dew point, then
   // condensation along the saturation curve down to the recovery outlet.
-  const tDew = r.plume.dewPoint
-  const lo = Math.min(state2.t, tDew)
+  const tDew = r.dewPoint
+  const lo = Math.min(recovery.t, tDew)
   rows.forEach((row) => {
     const t = row.t
-    if (t > state1.t || t < lo) {
+    if (t > plume.t || t < lo) {
       row[PROCESS_KEY] = null
     } else if (t >= tDew) {
-      row[PROCESS_KEY] = state1.w
+      row[PROCESS_KEY] = plume.w
     } else {
       row[PROCESS_KEY] = omegaSat(t, p) * 1000
     }
@@ -209,13 +242,13 @@ export function buildPsychrometricChart(
     maxT,
     yMin,
     yMax,
-    state1,
-    state2,
-    condensedGrams: r.recovery.dOmega * 1000,
-    heatRemoved: r.recovery.dH,
-    deltaT: state1.t - state2.t,
+    plume,
+    recovery,
+    condensedGrams: r.dOmega * 1000,
+    heatRemoved: r.dH,
+    deltaT: plume.t - recovery.t,
     dewPoint: tDew,
     processKey: PROCESS_KEY,
-    hasProcess: r.recovery.feasible && Math.abs(state1.t - state2.t) > 1e-6,
+    hasProcess: r.feasible && Math.abs(plume.t - recovery.t) > 1e-6,
   }
 }

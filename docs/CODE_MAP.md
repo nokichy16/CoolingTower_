@@ -71,7 +71,7 @@ psychrometric chart builder, and every component (there is no DOM test setup).
 ```mermaid
 flowchart TD
   subgraph inputs["User inputs (App.tsx state: TowerInputs)"]
-    I1["Stage 1A: T4, RH4, P, A, u4"]
+    I1["Stage 1A: T_pl, RH_pl, P, A, u_pl"]
     I2["Stage 1B: m_circ, D_in, E, sigma, d_min, d_max"]
     I3["Stage 2: eliminator A-F, or custom dp and eps bars"]
     I4["Stage 4: dT_dew, CoC"]
@@ -82,7 +82,7 @@ flowchart TD
     DD["droplet-distribution.ts<br/>paramsFromMeanSigma, F(d), efficiencySplit"]
     EL["eliminators.ts<br/>Re, Kp, St, eps(d)"]
     MO["model.ts : solveTower<br/>assembles TowerResults"]
-    CMP["model.ts : compareEliminators<br/>one full solve per eliminator"]
+    CMP["model.ts : compareEliminators<br/>one solve per eliminator, one shared plume state"]
     PC["psychrometric-chart.ts<br/>buildPsychrometricChart"]
     SO["stage-outputs.ts : stageValues"]
   end
@@ -170,7 +170,7 @@ Symbols: `T` °C, `P` Pa, `ω` kg water / kg dry air, `h` kJ / kg dry air,
 
 | | |
 |---|---|
-| Equations | `V̇ = A u₄`; `ṁ_da = ρ₄ V̇ / (1 + ω₄)` |
+| Equations | `V̇ = A u_pl`; `ṁ_da = ρ_pl V̇ / (1 + ω_pl)` |
 | Where | `src/lib/model.ts:178-184`, `dryAirMassFlowFromVelocity`; inverse `velocityFromDryAirMassFlow` |
 | In | `flowArea` m², `plumeVelocity` m/s, `rho` kg/m³, `omega` kg/kg |
 | Out | `vDot` m³/s, `airMassFlow` kg/s dry air |
@@ -247,12 +247,12 @@ Symbols: `T` °C, `P` Pa, `ω` kg water / kg dry air, `h` kJ / kg dry air,
 
 | | |
 |---|---|
-| Equations | `T₅ = max(0, T_dew − ΔT_dew)`; `ω₅ = ω_sat(T₅, P)`; `h₅ = h_sat(T₅, P)`; `Δω = max(0, ω₄ − ω₅)`; `Δh = max(0, h₄ − h₅)`; `ṁ_cond = ṁ_da Δω`; `Q = ṁ_da Δh`; `e = Δh / Δω` |
+| Equations | `T_rec = max(0, T_dew − ΔT_dew)`; `ω_rec = ω_sat(T_rec, P)`; `h_rec = h_sat(T_rec, P)`; `Δω = max(0, ω_pl − ω_rec)`; `Δh = max(0, h_pl − h_rec)`; `ṁ_cond = ṁ_da Δω`; `Q = ṁ_da Δh`; `e = Δh / Δω` |
 | Where | `src/lib/model.ts:250-265`; chart path in `src/lib/psychrometric-chart.ts:186-199` |
-| In | `coolingBelowDewPoint` °C, `omega4`, `h4`, `airMassFlow` kg/s, `pressure` Pa |
+| In | `coolingBelowDewPoint` °C, `omegaPl`, `hPl`, `airMassFlow` kg/s, `pressure` Pa |
 | Out | `t` °C, `omega` kg/kg, `h` kJ/kg da, `dOmega` kg/kg, `dH` kJ/kg da, `mDotCond` kg/s, `qDuty` kW, `e` kJ/kg water |
 | Source | Energy and mass balance on the air stream between two psychrometric states, with the outlet taken as saturated. |
-| Status | Established theory for the air-side balance. Assumptions: the outlet is exactly saturated; all condensate is collected; the 0 °C floor keeps the simplified psychrometrics in the liquid range. `Q` and `e` span the whole path from `T₄` to `T₅`, so both include the sensible leg down to the dew point as well as the latent load — see finding 3. No equipment effectiveness, capture loss, fouling, COP or electrical energy. |
+| Status | Established theory for the air-side balance. Assumptions: the outlet is exactly saturated; all condensate is collected; the 0 °C floor keeps the simplified psychrometrics in the liquid range. `Q` and `e` span the whole path from `T_pl` to `T_rec`, so both include the sensible leg down to the dew point as well as the latent load — see finding 3. No equipment effectiveness, capture loss, fouling, COP or electrical energy. |
 
 ### Step 10 — Blowdown ratio
 
@@ -335,7 +335,7 @@ drawing, and tested. The same file also lists the stage 2 inputs as
 
 ### 3. `e = Δh/Δω` mixes sensible and latent load under the label "Energy per kilogram"
 
-`Δh = h₄ − h₅` spans the whole path from `T₄` to `T₅`, so it contains the
+`Δh = h_pl − h_rec` spans the whole path from `T_pl` to `T_rec`, so it contains the
 sensible cooling from 40 °C down to the dew point as well as the condensing
 leg. At the defaults: `Δh` = 64.6 kJ/kg da, `Δω` = 0.0206 kg/kg, so
 `e` = 3,136 kJ/kg water, against a latent heat of about 2,455 kJ/kg at 29 °C.
@@ -496,5 +496,5 @@ Recorded because each one looked like a possible mismatch:
   `p_v`.
 - The cumulative drift graph closes: `captured + escaping = inlet` at every
   diameter, on one basis.
-- Every eliminator row in the comparison table comes from a full `solveTower`
-  run, not from a shortcut.
+- Every eliminator row in the comparison table comes from a `solveTower` run.
+  The runs share one plume state (`plumeAirState`).
