@@ -121,20 +121,11 @@ export default function StageResults({
         { label: 'Mass fraction captured', formula: '1 − η_esc = ∫ε(d) dF(d)', value: fmt(100 * d.massCaptured, 1), unit: '%' },
         { label: 'Drift escaping', formula: 'ṁ_esc = ṁ_drift,in·η_esc', value: sig(d.driftEscaping, 3), unit: 'kg/s' },
         { label: 'Drift captured', formula: 'ṁ_cap = ṁ_drift,in·(1 − η_esc)', value: sig(d.driftCaptured, 3), unit: 'kg/s' },
-        // not shown for a custom eliminator
-        ...(r.eliminator.spec.id === 'custom' ? [] : [
-          { label: 'Superficial air velocity, inlet = outlet', formula: 'j_g = V̇ / A', value: fmt(d.superficial.airIn, 3), unit: 'm/s' },
-          { label: 'Superficial water velocity, inlet', formula: 'j_l,in = ṁ_drift,in / (ρ_w·A)', value: sig(d.superficial.waterIn * 1e6, 3), unit: '×10⁻⁶ m/s' },
-          { label: 'Superficial water velocity, outlet', formula: 'j_l,out = ṁ_esc / (ρ_w·A)', value: sig(d.superficial.waterOut * 1e6, 3), unit: '×10⁻⁶ m/s' },
-          { label: 'Quality, inlet', formula: 'x_in = ρV̇ / (ρV̇ + ṁ_drift,in)', value: fmt(d.quality.in, 4), unit: '' },
-          { label: 'Quality, outlet', formula: 'x_out = ρV̇ / (ρV̇ + ṁ_esc)', value: fmt(d.quality.out, 4), unit: '' },
-        ]),
       ],
       notes: [
         ...r.eliminator.pressureRangeIssues.map((t) => `Outside the Ruiz pressure-correlation range: ${t}.`),
         `Ruiz tested ${RUIZ_LIMITS.velocityMin}–${RUIZ_LIMITS.velocityMax} m/s and droplets ≥ ${RUIZ_LIMITS.dropletDiameterMin} µm.`,
         r.eliminator.spec.id === 'custom' ? 'Custom: Δp and ε(d) are set directly; ε is interpolated in ln d between the set sizes.' : 'Every size is partly captured, by ε(d).',
-        ...(r.eliminator.spec.id === 'custom' ? [] : ['Superficial velocity is over the whole area A. Water uses ρ_w = 997 kg/m³ and counts drift droplets only.']),
       ],
     },
     {

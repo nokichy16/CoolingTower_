@@ -30,15 +30,6 @@ export const FORMULA_TEX: Record<string, string> = {
   'ṁ_esc = ṁ_drift,in·η_esc': '\\dot m_{\\mathrm{esc}} = \\dot m_{\\mathrm{in}}\\,\\eta_{\\mathrm{esc}}',
   'ṁ_cap = ṁ_drift,in·(1 − η_esc)':
     '\\dot m_{\\mathrm{cap}} = \\dot m_{\\mathrm{in}}\\,(1 - \\eta_{\\mathrm{esc}})',
-  'j_g = V̇ / A': 'j_g = \\dfrac{\\dot V}{A}',
-  'j_l,in = ṁ_drift,in / (ρ_w·A)':
-    'j_{l,\\mathrm{in}} = \\dfrac{\\dot m_{\\mathrm{in}}}{\\rho_w\\,A}',
-  'j_l,out = ṁ_esc / (ρ_w·A)':
-    'j_{l,\\mathrm{out}} = \\dfrac{\\dot m_{\\mathrm{esc}}}{\\rho_w\\,A}',
-  'x_in = ρV̇ / (ρV̇ + ṁ_drift,in)':
-    'x_{\\mathrm{in}} = \\dfrac{\\rho\\,\\dot V}{\\rho\\,\\dot V + \\dot m_{\\mathrm{in}}}',
-  'x_out = ρV̇ / (ρV̇ + ṁ_esc)':
-    'x_{\\mathrm{out}} = \\dfrac{\\rho\\,\\dot V}{\\rho\\,\\dot V + \\dot m_{\\mathrm{esc}}}',
   'P = V̇·Δp': 'P = \\dot V\\,\\Delta p',
   'T_rec = T_dew − ΔT_dew  (saturated)': 'T_{\\mathrm{rec}} = T_{\\mathrm{dew}} - \\Delta T_{\\mathrm{dew}}',
   'ω_rec = ω_sat(T_rec)': '\\omega_{\\mathrm{rec}} = \\omega_{\\mathrm{sat}}(T_{\\mathrm{rec}})',
