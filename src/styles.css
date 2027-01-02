@@ -1036,9 +1036,10 @@ input[type='range']::-moz-range-thumb {
   .fan-table th, .fan-table td { padding-top: 4px; padding-bottom: 4px; }
   .stage-fan .chart-box { height: 360px; }
 
-  /* 4: the two inputs side by side, chart shorter */
+  /* 4: chart first, the two inputs side by side under it, then the table */
   .stage-recovery .stage-input-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
-  .stage-recovery .stage-input-panel > .stage-graph { grid-column: 1 / -1; }
+  .stage-recovery .stage-input-panel > .stage-graph,
+  .stage-recovery .stage-input-panel > .psychro-table-wrap { grid-column: 1 / -1; }
   .stage-recovery .process-chart .chart-box { height: 360px; }
 }
 
@@ -1116,7 +1117,7 @@ input[type='range']::-moz-range-thumb {
 
   .stage-droplets .stage-input-panel { grid-template-rows: minmax(0, 1fr) auto auto; }
   .stage-fan .stage-input-panel { display: flex; flex-direction: column; }
-  .stage-recovery .stage-input-panel { grid-template-rows: auto minmax(0, 1fr); }
+  .stage-recovery .stage-input-panel { grid-template-rows: minmax(0, 1fr) auto auto; }
 
   .stage-droplets .eliminator-output, .stage-droplets .stage-graph,
   .stage-fan .stage-graph,
@@ -1316,6 +1317,11 @@ html, body, .app { background: var(--bg); }
 .chart-legend-row { font-family: var(--sans); }
 .recharts-cartesian-axis-tick-value { fill: #1e2328; }
 .recharts-label { font-size: 14px; fill: #1e2328; }
+
+/* the recovery chart is plain SVG: same text style and hover box place */
+.psychro-svg { position: absolute; inset: 0; display: block; font: 13px var(--sans); fill: #1e2328; touch-action: pan-y; }
+.psychro-svg .psychro-axis-title { font-size: 14px; }
+.psychro-hover { position: absolute; z-index: 2; pointer-events: none; white-space: nowrap; }
 
 /* custom ε(d): each size stays with its value, five pairs per line */
 .stage-result-rows li.has-pairs { flex-direction: column; align-items: stretch; gap: 6px; }

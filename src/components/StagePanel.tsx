@@ -16,6 +16,9 @@ const EliminatorOutput = lazy(() => import('./EliminatorOutput'))
 const EliminatorCount = lazy(() => import('./EliminatorCount'))
 const FanChart = lazy(() => import('./FanChart'))
 const PsychrometricChart = lazy(() => import('./PsychrometricChart'))
+const PsychrometricTable = lazy(() =>
+  import('./PsychrometricChart').then((m) => ({ default: m.PsychrometricTable })),
+)
 
 /** Short stage labels used on the toggles: the inlet has two parts. */
 export const STAGE_LABEL: Record<StageId, string> = {
@@ -210,6 +213,9 @@ export default function StagePanel({
 
         {stage === 'recovery' && (
           <>
+            <div className="stage-graph">
+              <PsychrometricChart r={graphResults} />
+            </div>
             <Field
               label="Cooling below dew point"
               sym="ΔT_dew"
@@ -229,9 +235,7 @@ export default function StagePanel({
               digits={1}
               onChange={set('cyclesOfConcentration')}
             />
-            <div className="stage-graph">
-              <PsychrometricChart r={graphResults} />
-            </div>
+            <PsychrometricTable r={graphResults} />
           </>
         )}
         </Suspense>
